@@ -1,10 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 
 <html lang="ru">
 
 <head>
 
-<meta charset="utf-8">
+<meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
@@ -14,57 +14,45 @@
 
 <style>
 
-:root{color-scheme:dark;--bg:#07150e;--panel:#10271a;--green:#8be6a6;--muted:#9bb8a4}
-
 *{box-sizing:border-box}
 
-body{margin:0;background:radial-gradient(circle at 50% 0,#17452b,var(--bg) 55%);font:16px system-ui;color:#f3fff5;padding:18px 15px 35px}
+body{margin:0;padding:16px;background:#07150e;color:white;font-family:Arial,sans-serif}
 
 main{max-width:480px;margin:auto}
 
-.top{display:flex;justify-content:space-between;align-items:center;margin:5px 0 18px}
+header{display:flex;justify-content:space-between;align-items:center}
 
-.brand{font-size:25px;font-weight:900;color:var(--green);letter-spacing:1px}
+h1{color:#8be6a6;font-size:25px}
 
-.pill,.panel{background:#10271a;border:1px solid #28563a;border-radius:19px;padding:16px;margin:12px 0}
+.panel{background:#10271a;border:1px solid #28563a;border-radius:17px;padding:16px;margin:13px 0}
 
-.balance{font-size:31px;color:var(--green);font-weight:850}
+.balance{font-size:30px;color:#8be6a6;font-weight:bold}
 
-.muted{color:var(--muted);font-size:13px}
-
-button{border:0;border-radius:13px;padding:14px 16px;background:#328b50;color:white;font-weight:800;font-size:15px;width:100%;cursor:pointer;margin-top:9px}
-
-button.secondary{background:#214b32}
-
-button:disabled{opacity:.5}
-
-a{color:#a5edb7}
-
-.wheel-wrap{display:grid;place-items:center;margin:17px auto}
-
-.wheel{width:220px;height:220px;border-radius:50%;border:9px solid #36754a;background:conic-gradient(#8be6a6 0 25%,#245b38 25% 50%,#163d29 50% 75%,#397b4b 75%);display:grid;place-items:center;box-shadow:0 0 28px #3caa6255;position:relative}
-
-.wheel:before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px solid #b4f5c5}
-
-.pointer{position:absolute;top:-7px;left:calc(50% - 3px);width:6px;height:42px;background:#fff;border-radius:5px;transform-origin:50% 117px;filter:drop-shadow(0 0 7px white)}
-
-.wheel.spin .pointer{animation:spin 2.7s cubic-bezier(.12,.72,.13,1) forwards}
-
-@keyframes spin{to{transform:rotate(1440deg)}}
-
-.center{z-index:1;text-align:center;background:#0d2417;border:1px solid #7ad994;border-radius:50%;width:135px;height:135px;display:grid;place-content:center}
-
-.center strong{font-size:34px;color:var(--green)}
-
-input[type=range]{width:100%;accent-color:#70d98d}
+.muted{color:#a2bba9;font-size:13px}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-.result{min-height:22px;color:var(--green);font-weight:700;margin-top:10px}
+.gift{background:#0a1e13;border:1px solid #315d40;border-radius:13px;padding:12px;text-align:center}
 
-input[type=text],input[type=number]{width:100%;padding:12px;border-radius:10px;border:1px solid #37664a;background:#07150e;color:white;margin-top:7px}
+.gift .emoji{font-size:42px;margin:10px}
 
-nav{display:flex;justify-content:space-around;color:#b7d6c0;font-size:12px;margin-top:20px}
+button{width:100%;padding:12px;margin-top:9px;border:0;border-radius:10px;background:#368b50;color:white;font-weight:bold;cursor:pointer}
+
+button.secondary{background:#244b32}
+
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:17px 0}
+
+nav a{background:#10271a;color:#b9edc6;padding:10px 2px;text-align:center;text-decoration:none;border-radius:9px;font-size:11px}
+
+input[type=range]{width:100%;accent-color:#8be6a6}
+
+.wheel{height:210px;width:210px;border-radius:50%;margin:20px auto;background:conic-gradient(#8be6a6,#245d38,#10271a,#8be6a6);border:9px solid #39794b;display:grid;place-items:center;transition:transform 2s}
+
+.wheel div{background:#07150e;border-radius:50%;width:130px;height:130px;display:grid;place-content:center;text-align:center}
+
+.wheel strong{font-size:32px;color:#8be6a6}
+
+.result{color:#8be6a6;margin-top:10px;font-size:14px}
 
 </style>
 
@@ -74,54 +62,360 @@ nav{display:flex;justify-content:space-around;color:#b7d6c0;font-size:12px;margi
 
 <main>
 
-<div class="top"><div class="brand">🌿 TRAVA</div><a href="https://t.me/mg_sssfu">Вывод / помощь</a></div>
+<header>
 
-<section class="panel"><div class="muted">ТВОЙ БАЛАНС</div><div class="balance" id="balance">— TRAVA</div><div class="muted">Внутренняя игровая валюта</div></section>
+<h1>🌿 TRAVA UPGRADE</h1>
 
-<section class="panel"><b>🎁 Стартовая награда</b><p class="muted">Подпишись на канал и проверь подписку, чтобы получить 5 TRAVA один раз.</p>
+<a href="https://t.me/mg_sssfu" style="color:#8be6a6">Помощь</a>
 
-<a href="https://t.me/travanftchannel" target="_blank">Открыть @travanftchannel</a><button class="secondary" id="subscribe">Проверить подписку · получить 5 TRAVA</button><div class="result" id="subResult"></div></section>
+</header>
 
-<section class="panel"><b>💎 NFT UPGRADE</b><div class="wheel-wrap"><div class="wheel" id="wheel"><div class="pointer"></div><div class="center"><strong id="chanceText">15%</strong><span class="muted">ШАНС</span></div></div></div>
+<nav>
 
-<div class="muted">Выбери вероятность успеха</div><input id="chance" type="range" min="5" max="100" step="5" value="15"><div class="grid"><span class="muted">5%</span><b style="text-align:right" id="chanceLabel">15%</b></div>
+<a href="#home">🏠 Главная</a>
 
-<button id="upgrade">КРУТИТЬ СТРЕЛКУ</button><div class="result" id="upgradeResult"></div><p class="muted">Бесплатная демонстрационная механика. TRAVA не списывается. Коллекционные изображения и реальные подарки пока не выпускаются.</p></section>
+<a href="#gifts">🎁 Подарки</a>
 
-<section class="grid"><div class="panel"><b>🎁 Ежедневный кейс</b><p class="muted">Бесплатно: 1, 3 или 5 TRAVA</p><button class="secondary" id="daily">Открыть</button><div class="result" id="dailyResult"></div></div>
+<a href="#cases">📦 Кейсы</a>
 
-<div class="panel"><b>🌿 Купить TRAVA</b><p class="muted">Свяжись с администратором.</p><a href="https://t.me/mg_sssfu">Написать @mg_sssfu</a></div></section>
+<a href="#profile">👤 Профиль</a>
 
-<section class="panel" id="admin" hidden><b>⚙️ Админ-панель</b><p class="muted">Начислить TRAVA пользователю, который уже открывал приложение.</p>
+</nav>
 
-<input id="target" type="number" placeholder="Telegram user ID"><input id="amount" type="number" min="1" placeholder="Количество TRAVA"><button id="add">Начислить</button><div class="result" id="adminResult"></div></section>
+<section class="panel" id="home">
 
-<nav><span>🏠 Главная</span><span>💎 NFT</span><span>🎁 Кейсы</span><span>👤 Профиль</span></nav>
+<div class="muted">ТВОЙ БАЛАНС</div>
+
+<div class="balance" id="balance">Загрузка...</div>
+
+<p class="muted">Внутренняя валюта проекта TRAVA</p>
+
+</section>
+
+<section class="panel">
+
+<b>🎁 Стартовая награда</b>
+
+<p class="muted">Подпишись на канал проекта.</p>
+
+<a href="https://t.me/travanftchannel" style="color:#8be6a6">Открыть канал</a>
+
+<button onclick="claimSubscription()">Получить 5 TRAVA</button>
+
+<div class="result" id="subResult"></div>
+
+</section>
+
+<section class="panel" id="gifts">
+
+<h3>🎁 Telegram-подарки</h3>
+
+<p class="muted">Выбери подарок. Цены указаны во внутренней валюте TRAVA.</p>
+
+<div class="grid" id="giftList"></div>
+
+<div class="result" id="giftResult">Подарок не выбран</div>
+
+</section>
+
+<section class="panel" id="upgrade">
+
+<h3>🎡 Улучшение подарка</h3>
+
+<p class="muted">Выбери подарок и уровень демонстрационного улучшения.</p>
+
+<div class="wheel" id="wheel">
+
+<div>
+
+<strong id="level">5%</strong>
+
+<span class="muted">УРОВЕНЬ</span>
+
+</div>
+
+</div>
+
+<input type="range" id="chance" min="5" max="100" step="5" value="5">
+
+<div class="muted">5% <span style="float:right" id="chanceLabel">5%</span></div>
+
+<button onclick="upgradeDemo()">УЛУЧШИТЬ</button>
+
+<div class="result" id="upgradeResult"></div>
+
+</section>
+
+<section class="panel" id="cases">
+
+<h3>📦 Кейсы</h3>
+
+<div class="grid">
+
+<div class="gift"><div class="emoji">🌱</div><b>Зелёный кейс</b><p class="muted">Скоро</p></div>
+
+<div class="gift"><div class="emoji">💎</div><b>Кристальный кейс</b><p class="muted">Скоро</p></div>
+
+<div class="gift"><div class="emoji">🌟</div><b>Звёздный кейс</b><p class="muted">Скоро</p></div>
+
+<div class="gift"><div class="emoji">🎁</div><b>Особый кейс</b><p class="muted">Скоро</p></div>
+
+</div>
+
+</section>
+
+<section class="panel">
+
+<h3>📅 Ежедневная награда</h3>
+
+<p class="muted">Получай бесплатную награду раз в день.</p>
+
+<button onclick="dailyReward()">Получить награду</button>
+
+<div class="result" id="dailyResult"></div>
+
+</section>
+
+<section class="panel" id="profile">
+
+<h3>👤 Профиль</h3>
+
+<div id="userInfo" class="muted">Загрузка профиля...</div>
+
+<button class="secondary" onclick="showHistory()">История операций</button>
+
+<div class="result" id="history"></div>
+
+</section>
+
+<section class="panel">
+
+<h3>📋 Задания</h3>
+
+<p class="muted">Подписка на канал проекта.</p>
+
+<a href="https://t.me/travanftchannel" style="color:#8be6a6">Перейти к каналу</a>
+
+</section>
+
+<footer class="muted" style="text-align:center;padding:15px">
+
+TRAVA UPGRADE · Demo
+
+</footer>
 
 </main>
 
 <script>
 
-const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const tg=window.Telegram?.WebApp;
 
-const headers={'Content-Type':'application/json','x-telegram-init-data':tg?.initData||''};
+tg?.ready();
 
-async function api(path,body){const r=await fetch(path,{method:body?'POST':'GET',headers,...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');return d}
+tg?.expand();
 
-function msg(id,t){document.getElementById(id).textContent=t}
+const headers={
 
-async function load(){try{const u=await api('/api/me');msg('balance',u.balance+' TRAVA');document.getElementById('admin').hidden=!u.isAdmin}catch(e){msg('balance','Открой через Telegram-бота')}}
+ "Content-Type":"application/json",
 
-document.getElementById('chance').oninput=e=>{msg('chanceText',e.target.value+'%');msg('chanceLabel',e.target.value+'%')};
+ "x-telegram-init-data":tg?.initData||""
 
-document.getElementById('subscribe').onclick=async()=>{try{const d=await api('/api/claim-subscription',{});msg('subResult',d.already?'Награда уже была получена.':'+5 TRAVA начислено!');load()}catch(e){msg('subResult',e.message)}};
+};
 
-document.getElementById('daily').onclick=async()=>{try{const d=await api('/api/daily',{});msg('dailyResult','Получено: +'+d.amount+' TRAVA');load()}catch(e){msg('dailyResult',e.message)}};
+const gifts=[
 
-document.getElementById('upgrade').onclick=async()=>{const b=document.getElementById('upgrade'),w=document.getElementById('wheel');b.disabled=true;w.classList.remove('spin');void w.offsetWidth;w.classList.add('spin');msg('upgradeResult','Стрелка вращается…');try{const d=await api('/api/upgrade',{chance:Number(document.getElementById('chance').value)});setTimeout(()=>msg('upgradeResult',d.success?'Улучшение успешно: '+d.reward:'В этот раз улучшение не удалось.'),2600)}catch(e){msg('upgradeResult',e.message)}finally{setTimeout(()=>{b.disabled=false;w.classList.remove('spin')},2700)}};
+ {name:"Мишка",emoji:"🧸",price:15},
 
-document.getElementById('add').onclick=async()=>{try{await api('/api/admin/add',{userId:document.getElementById('target').value,amount:Number(document.getElementById('amount').value)});msg('adminResult','Баланс начислен.');}catch(e){msg('adminResult',e.message)}};
-load();
+ {name:"Сердце",emoji:"💝",price:15},
+
+ {name:"Gift Box",emoji:"🎁",price:25},
+
+ {name:"Красная роза",emoji:"🌹",price:25},
+
+ {name:"Торт",emoji:"🎂",price:50},
+
+ {name:"Букет",emoji:"💐",price:50},
+
+ {name:"Ракета",emoji:"🚀",price:50},
+
+ {name:"Кубок",emoji:"🏆",price:100}
+
+];
+
+let selectedGift=null;
+
+async function api(path,body){
+
+ const response=await fetch(path,{
+
+  method:body?"POST":"GET",
+
+  headers,
+
+  ...(body?{body:JSON.stringify(body)}:{})
+
+ });
+
+ const data=await response.json();
+
+ if(!response.ok)throw Error(data.error||"Ошибка сервера");
+
+ return data;
+
+}
+
+function renderGifts(){
+
+ const list=document.getElementById("giftList");
+
+ list.innerHTML="";
+
+ gifts.forEach((gift,index)=>{
+
+  const card=document.createElement("div");
+
+  card.className="gift";
+
+  card.innerHTML=`
+
+   <div class="emoji">${gift.emoji}</div>
+
+   <b>${gift.name}</b>
+
+   <p class="muted">${gift.price} TRAVA</p>
+
+   <button class="secondary">Выбрать</button>`;
+
+  card.querySelector("button").onclick=()=>{
+
+   selectedGift=gift;
+
+   document.getElementById("giftResult").textContent=
+
+    "Выбран: "+gift.name+" · "+gift.price+" TRAVA";
+
+  };
+
+  list.appendChild(card);
+
+ });
+
+}
+
+async function loadProfile(){
+
+ try{
+
+  const data=await api("/api/me");
+
+  document.getElementById("balance").textContent=data.balance+" TRAVA";
+
+  document.getElementById("userInfo").textContent=
+
+   "Пользователь: "+(tg?.initDataUnsafe?.user?.first_name||"Telegram");
+
+ }catch(e){
+
+  document.getElementById("balance").textContent="Открой через Telegram";
+
+ }
+
+}
+
+document.getElementById("chance").oninput=e=>{
+
+ document.getElementById("level").textContent=e.target.value+"%";
+
+ document.getElementById("chanceLabel").textContent=e.target.value+"%";
+
+};
+
+function upgradeDemo(){
+
+ if(!selectedGift){
+
+  document.getElementById("upgradeResult").textContent="Сначала выбери подарок.";
+
+  return;
+
+ }
+
+ const wheel=document.getElementById("wheel");
+
+ wheel.style.transform="rotate(720deg)";
+
+ document.getElementById("upgradeResult").textContent=
+
+  "Демонстрация улучшения: "+selectedGift.name+
+
+  ", уровень "+document.getElementById("chance").value+"%.";
+
+ setTimeout(()=>wheel.style.transform="rotate(0deg)",2200);
+
+}
+
+async function claimSubscription(){
+
+ try{
+
+  const data=await api("/api/claim-subscription",{});
+
+  document.getElementById("subResult").textContent=
+
+   data.already?"Награда уже получена":"+5 TRAVA";
+
+  loadProfile();
+
+ }catch(e){
+
+  document.getElementById("subResult").textContent=e.message;
+
+ }
+
+}
+
+async function dailyReward(){
+
+ try{
+
+  const data=await api("/api/daily",{});
+
+  document.getElementById("dailyResult").textContent=
+
+   "Получено: "+data.amount+" TRAVA";
+
+  loadProfile();
+
+ }catch(e){
+
+  document.getElementById("dailyResult").textContent=e.message;
+
+ }
+
+}
+
+async function showHistory(){
+
+ try{
+
+  const data=await api("/api/history");
+
+  document.getElementById("history").textContent=
+
+   data.length?data.map(x=>x.reason+": "+x.amount).join(" | "):
+
+   "История пока пуста";
+
+ }catch(e){
+
+  document.getElementById("history").textContent=e.message;
+ }
+
+}
+
+renderGifts();
+
+loadProfile();
 
 </script>
 

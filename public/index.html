@@ -16,43 +16,73 @@
 
 *{box-sizing:border-box}
 
-body{margin:0;padding:16px;background:#07150e;color:white;font-family:Arial,sans-serif}
+body{margin:0;padding:15px;background:#101810;color:white;font-family:Arial}
 
-main{max-width:480px;margin:auto}
+header{text-align:center;padding:15px}
 
-header{display:flex;justify-content:space-between;align-items:center}
+h1{color:#91efa0;margin:5px}
 
-h1{color:#8be6a6;font-size:25px}
+.muted,small{color:#9ba99d;font-size:13px}
 
-.panel{background:#10271a;border:1px solid #28563a;border-radius:17px;padding:16px;margin:13px 0}
+h2{font-size:19px;margin-top:22px}
 
-.balance{font-size:30px;color:#8be6a6;font-weight:bold}
+.profile,.balance,.panel{background:#1b2b1e;border:1px solid #426b49;border-radius:16px;padding:15px;margin:15px 0}
 
-.muted{color:#a2bba9;font-size:13px}
+.profile{display:flex;align-items:center;gap:12px}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avatar{width:55px;height:55px;border-radius:50%;background:#304b35;object-fit:cover}
 
-.gift{background:#0a1e13;border:1px solid #315d40;border-radius:13px;padding:12px;text-align:center}
+.profile-name{font-weight:bold;font-size:17px}
 
-.gift .emoji{font-size:42px;margin:10px}
+.profile-user{font-size:12px;color:#9ba99d;margin-top:5px}
 
-button{width:100%;padding:12px;margin-top:9px;border:0;border-radius:10px;background:#368b50;color:white;font-weight:bold;cursor:pointer}
+.balance{text-align:center}
 
-button.secondary{background:#244b32}
+.balance strong{display:block;color:#91efa0;font-size:29px;margin-top:6px}
 
-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:17px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 
-nav a{background:#10271a;color:#b9edc6;padding:10px 2px;text-align:center;text-decoration:none;border-radius:9px;font-size:11px}
+.card{background:#1b291e;border:1px solid #36523b;border-radius:14px;padding:12px;text-align:center}
 
-input[type=range]{width:100%;accent-color:#8be6a6}
+.card.selected{border:2px solid #9af2a9}
 
-.wheel{height:210px;width:210px;border-radius:50%;margin:20px auto;background:conic-gradient(#8be6a6,#245d38,#10271a,#8be6a6);border:9px solid #39794b;display:grid;place-items:center;transition:transform 2s}
+.emoji{font-size:36px}
 
-.wheel div{background:#07150e;border-radius:50%;width:130px;height:130px;display:grid;place-content:center;text-align:center}
+.card b{display:block;margin:7px}
 
-.wheel strong{font-size:32px;color:#8be6a6}
+button{border:0;border-radius:10px;padding:12px;background:#8be69a;color:#102014;font-weight:bold;width:100%;margin-top:9px;cursor:pointer}
 
-.result{color:#8be6a6;margin-top:10px;font-size:14px}
+button:disabled{opacity:.45}
+
+.sell{background:#d5ed9c}
+
+input{width:100%;accent-color:#8be69a}
+
+#chanceText{text-align:center;font-size:25px;color:#9af2a9;margin:10px}
+
+.wheel-wrap{width:220px;height:220px;position:relative;margin:25px auto}
+
+.wheel{width:220px;height:220px;border:7px solid #526b55;border-radius:50%;background:conic-gradient(#8be69a 0 180deg,#344337 180deg 360deg);transition:transform 5s cubic-bezier(.12,.72,.12,1);position:relative}
+
+.pointer{position:absolute;z-index:5;left:calc(50% - 13px);top:-15px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:29px solid white}
+
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#142117;border:5px solid #718c75}
+
+.result{text-align:center;min-height:35px;margin:12px 0;font-weight:bold;line-height:1.5}
+
+.case-wheel-wrap{width:100%;overflow:hidden;margin:15px 0;border-radius:12px;background:#101810;padding:10px}
+
+.case-track{display:flex;gap:9px;transform:translateX(0);transition:transform 5s cubic-bezier(.12,.72,.12,1)}
+
+.case-item{flex:0 0 100px;height:105px;border:1px solid #426b49;background:#223327;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px}
+
+.case-item small{font-size:10px;margin-top:6px}
+
+.case-pointer{height:0;width:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #a2f2ad;margin:auto}
+
+.note{font-size:12px;color:#91a092;line-height:1.5}
+
+a.channel-link{display:block;text-align:center;background:#8be69a;color:#102014;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:9px}
 
 </style>
 
@@ -60,364 +90,534 @@ input[type=range]{width:100%;accent-color:#8be6a6}
 
 <body>
 
-<main>
-
 <header>
 
 <h1>🌿 TRAVA UPGRADE</h1>
 
-<a href="https://t.me/mg_sssfu" style="color:#8be6a6">Помощь</a>
+<div class="muted">Подарки • Апгрейды • Кейсы</div>
 
 </header>
 
-<nav>
+<div class="profile">
 
-<a href="#home">🏠 Главная</a>
+<img class="avatar" id="tgAvatar" src="" alt="Аватар" style="display:none">
 
-<a href="#gifts">🎁 Подарки</a>
-
-<a href="#cases">📦 Кейсы</a>
-
-<a href="#profile">👤 Профиль</a>
-
-</nav>
-
-<section class="panel" id="home">
-
-<div class="muted">ТВОЙ БАЛАНС</div>
-
-<div class="balance" id="balance">Загрузка...</div>
-
-<p class="muted">Внутренняя валюта проекта TRAVA</p>
-
-</section>
-
-<section class="panel">
-
-<b>🎁 Стартовая награда</b>
-
-<p class="muted">Подпишись на канал проекта.</p>
-
-<a href="https://t.me/travanftchannel" style="color:#8be6a6">Открыть канал</a>
-
-<button onclick="claimSubscription()">Получить 5 TRAVA</button>
-
-<div class="result" id="subResult"></div>
-
-</section>
-
-<section class="panel" id="gifts">
-
-<h3>🎁 Telegram-подарки</h3>
-
-<p class="muted">Выбери подарок. Цены указаны во внутренней валюте TRAVA.</p>
-
-<div class="grid" id="giftList"></div>
-
-<div class="result" id="giftResult">Подарок не выбран</div>
-
-</section>
-
-<section class="panel" id="upgrade">
-
-<h3>🎡 Улучшение подарка</h3>
-
-<p class="muted">Выбери подарок и уровень демонстрационного улучшения.</p>
-
-<div class="wheel" id="wheel">
+<div class="avatar" id="avatarFallback" style="display:flex;align-items:center;justify-content:center;font-size:26px">👤</div>
 
 <div>
 
-<strong id="level">5%</strong>
+<div class="profile-name" id="tgName">Загрузка...</div>
 
-<span class="muted">УРОВЕНЬ</span>
-
-</div>
+<div class="profile-user" id="tgUsername">Telegram</div>
 
 </div>
 
-<input type="range" id="chance" min="5" max="100" step="5" value="5">
+</div>
 
-<div class="muted">5% <span style="float:right" id="chanceLabel">5%</span></div>
+<div class="balance">
 
-<button onclick="upgradeDemo()">УЛУЧШИТЬ</button>
+ТВОЙ БАЛАНС
 
-<div class="result" id="upgradeResult"></div>
-
-</section>
-
-<section class="panel" id="cases">
-
-<h3>📦 Кейсы</h3>
-
-<div class="grid">
-
-<div class="gift"><div class="emoji">🌱</div><b>Зелёный кейс</b><p class="muted">Скоро</p></div>
-
-<div class="gift"><div class="emoji">💎</div><b>Кристальный кейс</b><p class="muted">Скоро</p></div>
-
-<div class="gift"><div class="emoji">🌟</div><b>Звёздный кейс</b><p class="muted">Скоро</p></div>
-
-<div class="gift"><div class="emoji">🎁</div><b>Особый кейс</b><p class="muted">Скоро</p></div>
+<strong><span id="balance">100</span> TRAVA</strong>
 
 </div>
 
-</section>
+<div class="panel">
 
-<section class="panel">
+<h2 style="margin-top:0">🎁 ЕЖЕДНЕВНЫЙ БОНУС</h2>
 
-<h3>📅 Ежедневная награда</h3>
+<p>Заходи каждый день и получай 30 TRAVA!</p>
 
-<p class="muted">Получай бесплатную награду раз в день.</p>
-
-<button onclick="dailyReward()">Получить награду</button>
+<button id="dailyButton" onclick="claimDaily()">ЗАБРАТЬ 30 TRAVA</button>
 
 <div class="result" id="dailyResult"></div>
 
-</section>
+</div>
 
-<section class="panel" id="profile">
+<h2>🎒 МОИ ПОДАРКИ</h2>
 
-<h3>👤 Профиль</h3>
+<div class="grid" id="inventory"></div>
 
-<div id="userInfo" class="muted">Загрузка профиля...</div>
+<div class="panel">
 
-<button class="secondary" onclick="showHistory()">История операций</button>
+<h2 style="margin-top:0">✨ АПГРЕЙД ПОДАРКА</h2>
 
-<div class="result" id="history"></div>
+<div id="chosen" class="muted">Выбери подарок.</div>
 
-</section>
+<p>Шанс:</p>
 
-<section class="panel">
+<div id="chanceText">50%</div>
 
-<h3>📋 Задания</h3>
+<input id="chance" type="range" min="5" max="100" value="50">
 
-<p class="muted">Подписка на канал проекта.</p>
+<div class="wheel-wrap">
 
-<a href="https://t.me/travanftchannel" style="color:#8be6a6">Перейти к каналу</a>
+<div class="pointer"></div>
 
-</section>
+<div class="wheel" id="upgradeWheel"><div class="center"></div></div>
 
-<footer class="muted" style="text-align:center;padding:15px">
+</div>
 
-TRAVA UPGRADE · Demo
+<button id="upgradeButton" onclick="upgrade()">🎯 КРУТИТЬ</button>
 
-</footer>
+<div class="result" id="upgradeResult"></div>
 
-</main>
+<p class="note">Виртуальная игровая механика: при неудаче подарок исчезает.</p>
+
+</div>
+
+<h2>🎁 КЕЙСЫ</h2>
+
+<div class="grid">
+
+<div class="card"><div class="emoji">📦</div><b>Обычный</b><small>25 TRAVA</small><button onclick="openCase('normal')">Открыть</button></div>
+
+<div class="card"><div class="emoji">💎</div><b>Редкий</b><small>75 TRAVA</small><button onclick="openCase('rare')">Открыть</button></div>
+
+<div class="card"><div class="emoji">👑</div><b>Королевский</b><small>150 TRAVA</small><button onclick="openCase('royal')">Открыть</button></div>
+
+</div>
+
+<div class="panel">
+
+<h2 style="margin-top:0">🎰 РУЛЕТКА КЕЙСА</h2>
+
+<div class="case-pointer"></div>
+
+<div class="case-wheel-wrap"><div class="case-track" id="caseTrack"></div></div>
+
+<div class="result" id="caseResult">Выбери кейс выше.</div>
+
+</div>
+
+<div class="panel">
+
+<h2 style="margin-top:0">🛍️ МАГАЗИН ПОДАРКОВ</h2>
+
+<p class="note">Покупай виртуальные подарки за TRAVA.</p>
+
+<div class="grid" id="shop"></div>
+
+</div>
+
+<h2>📖 КАТАЛОГ</h2>
+
+<div class="grid" id="catalog"></div>
+
+<!-- НОВЫЙ РАЗДЕЛ ВМЕСТО ПОДДЕРЖКИ -->
+
+<div class="panel">
+
+<h2 style="margin-top:0">🎁 ВЫВОД ПОДАРКОВ</h2>
+
+<p>
+
+Для оформления передачи подарка необходимо обратиться
+
+в личные сообщения поддержки @mg_sssfu.
+
+Условия и порядок оформления согласовываются индивидуально.
+
+</p>
+
+<button onclick="contactSupport()">🎁 НАПИСАТЬ ПО ПОДАРКАМ</button>
+
+<h2>⭐ ПОПОЛНЕНИЕ БАЛАНСА TRAVA</h2>
+
+<p>
+
+Для получения информации о пополнении игрового баланса
+
+напишите в личные сообщения @mg_sssfu.
+
+Условия пополнения уточняются индивидуально.
+
+</p>
+
+<button onclick="contactSupport()">🌿 НАПИСАТЬ ПО ПОПОЛНЕНИЮ</button>
+
+<h2>🌿 БОНУС ЗА ПОДПИСКУ</h2>
+
+<p>
+
+Подпишись на наш Telegram-канал и получи
+
+<b>20 TRAVA</b> в качестве игрового бонуса!
+
+</p>
+
+<a class="channel-link" href="https://t.me/travanftchannel" target="_blank">
+
+📢 ПЕРЕЙТИ В TELEGRAM-КАНАЛ
+
+</a>
+
+<p class="note">
+
+Бонус за подписку выдаётся после проверки подписки.
+
+Реальные платежи и передачи необходимо согласовывать
+
+с поддержкой. Игровой баланс TRAVA является виртуальным.
+
+</p>
+
+<button onclick="contactSupport()">📩 ПОДДЕРЖКА @mg_sssfu</button>
+
+</div>
 
 <script>
 
-const tg=window.Telegram?.WebApp;
-
-tg?.ready();
-
-tg?.expand();
-
-const headers={
-
- "Content-Type":"application/json",
-
- "x-telegram-init-data":tg?.initData||""
-
-};
-
 const gifts=[
 
- {name:"Мишка",emoji:"🧸",price:15},
+{id:1,name:"Мишка",emoji:"🧸",price:15},
 
- {name:"Сердце",emoji:"💝",price:15},
+{id:2,name:"Сердце",emoji:"💝",price:25},
 
- {name:"Gift Box",emoji:"🎁",price:25},
+{id:3,name:"Подарок",emoji:"🎁",price:35},
 
- {name:"Красная роза",emoji:"🌹",price:25},
+{id:4,name:"Роза",emoji:"🌹",price:50},
 
- {name:"Торт",emoji:"🎂",price:50},
+{id:5,name:"Торт",emoji:"🎂",price:75},
 
- {name:"Букет",emoji:"💐",price:50},
+{id:6,name:"Букет",emoji:"💐",price:100},
 
- {name:"Ракета",emoji:"🚀",price:50},
+{id:7,name:"Ракета",emoji:"🚀",price:150},
 
- {name:"Кубок",emoji:"🏆",price:100}
+{id:8,name:"Кубок",emoji:"🏆",price:250},
+
+{id:9,name:"Звезда",emoji:"⭐",price:400},
+
+{id:10,name:"Корона",emoji:"👑",price:700}
 
 ];
 
-let selectedGift=null;
+const caseSettings={
 
-async function api(path,body){
+normal:{price:25,min:1,max:2,trava:[5,10,15,20]},
 
- const response=await fetch(path,{
+rare:{price:75,min:2,max:3,trava:[20,30,40,50]},
 
-  method:body?"POST":"GET",
-
-  headers,
-
-  ...(body?{body:JSON.stringify(body)}:{})
-
- });
-
- const data=await response.json();
-
- if(!response.ok)throw Error(data.error||"Ошибка сервера");
-
- return data;
-
-}
-
-function renderGifts(){
-
- const list=document.getElementById("giftList");
-
- list.innerHTML="";
-
- gifts.forEach((gift,index)=>{
-
-  const card=document.createElement("div");
-
-  card.className="gift";
-
-  card.innerHTML=`
-
-   <div class="emoji">${gift.emoji}</div>
-
-   <b>${gift.name}</b>
-
-   <p class="muted">${gift.price} TRAVA</p>
-
-   <button class="secondary">Выбрать</button>`;
-
-  card.querySelector("button").onclick=()=>{
-
-   selectedGift=gift;
-
-   document.getElementById("giftResult").textContent=
-
-    "Выбран: "+gift.name+" · "+gift.price+" TRAVA";
-
-  };
-
-  list.appendChild(card);
-
- });
-
-}
-
-async function loadProfile(){
-
- try{
-
-  const data=await api("/api/me");
-
-  document.getElementById("balance").textContent=data.balance+" TRAVA";
-
-  document.getElementById("userInfo").textContent=
-
-   "Пользователь: "+(tg?.initDataUnsafe?.user?.first_name||"Telegram");
-
- }catch(e){
-
-  document.getElementById("balance").textContent="Открой через Telegram";
-
- }
-
-}
-
-document.getElementById("chance").oninput=e=>{
-
- document.getElementById("level").textContent=e.target.value+"%";
-
- document.getElementById("chanceLabel").textContent=e.target.value+"%";
+royal:{price:150,min:3,max:4,trava:[50,60,80,100]}
 
 };
 
-function upgradeDemo(){
+const $=id=>document.getElementById(id);
 
- if(!selectedGift){
+function loadProfile(){
 
-  document.getElementById("upgradeResult").textContent="Сначала выбери подарок.";
+const tg=window.Telegram?.WebApp;
 
-  return;
+if(!tg){$("tgName").textContent="Игрок";$("tgUsername").textContent="Открой в Telegram";return}
 
- }
+tg.ready();tg.expand();
 
- const wheel=document.getElementById("wheel");
+const u=tg.initDataUnsafe?.user;
 
- wheel.style.transform="rotate(720deg)";
+if(!u){$("tgName").textContent="Telegram пользователь";return}
 
- document.getElementById("upgradeResult").textContent=
+$("tgName").textContent=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Игрок";
 
-  "Демонстрация улучшения: "+selectedGift.name+
+$("tgUsername").textContent=u.username?"@"+u.username:"Telegram пользователь";
 
-  ", уровень "+document.getElementById("chance").value+"%.";
+if(u.photo_url){
 
- setTimeout(()=>wheel.style.transform="rotate(0deg)",2200);
+const img=$("tgAvatar");
 
-}
+img.onload=()=>{img.style.display="block";$("avatarFallback").style.display="none"};
 
-async function claimSubscription(){
-
- try{
-
-  const data=await api("/api/claim-subscription",{});
-
-  document.getElementById("subResult").textContent=
-
-   data.already?"Награда уже получена":"+5 TRAVA";
-
-  loadProfile();
-
- }catch(e){
-
-  document.getElementById("subResult").textContent=e.message;
-
- }
+img.src=u.photo_url;
 
 }
 
-async function dailyReward(){
+}
 
- try{
+let data;
 
-  const data=await api("/api/daily",{});
+try{data=JSON.parse(localStorage.getItem("trava_full_v2"))}catch(e){data=null}
 
-  document.getElementById("dailyResult").textContent=
+if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.levels)){
 
-   "Получено: "+data.amount+" TRAVA";
-
-  loadProfile();
-
- }catch(e){
-
-  document.getElementById("dailyResult").textContent=e.message;
-
- }
+data={balance:100,inventory:[1,2,3],levels:[1,1,1]};
 
 }
 
-async function showHistory(){
+let selected=null,busy=false,rotation=0;
 
- try{
+const wheel=$("upgradeWheel");
 
-  const data=await api("/api/history");
+function getGift(id){return gifts.find(g=>g.id===id)}
 
-  document.getElementById("history").textContent=
+function save(){localStorage.setItem("trava_full_v2",JSON.stringify(data));render()}
 
-   data.length?data.map(x=>x.reason+": "+x.amount).join(" | "):
+function render(){
 
-   "История пока пуста";
+$("balance").textContent=data.balance;
 
- }catch(e){
+$("inventory").innerHTML=data.inventory.length?data.inventory.map((id,i)=>{
 
-  document.getElementById("history").textContent=e.message;
- }
+const g=getGift(id);if(!g)return "";
+
+const level=data.levels[i]||1;
+
+return `<div class="card ${selected===i?'selected':''}">
+
+<div class="emoji">${g.emoji}</div><b>${g.name}</b>
+
+<small>Уровень ${level}/4</small><br>
+
+<small>Продажа: ${g.price*level} TRAVA</small>
+
+<button onclick="choose(${i})" ${busy?'disabled':''}>Выбрать</button>
+
+<button class="sell" onclick="sellGift(${i})" ${busy?'disabled':''}>Продать</button>
+
+</div>`;
+
+}).join(""):'<p class="muted">Подарков пока нет.</p>';
+
+$("catalog").innerHTML=gifts.map(g=>`<div class="card"><div class="emoji">${g.emoji}</div><b>${g.name}</b><small>${g.price} TRAVA</small></div>`).join("");
+
+$("shop").innerHTML=gifts.map(g=>`<div class="card">
+
+<div class="emoji">${g.emoji}</div><b>${g.name}</b><small>${g.price} TRAVA</small>
+
+<button onclick="buyGift(${g.id})">Купить</button>
+
+</div>`).join("");
+
+if(selected!==null&&data.inventory[selected]!==undefined){
+
+const g=getGift(data.inventory[selected]);
+
+$("chosen").textContent=`Выбран: ${g.emoji} ${g.name}, уровень ${data.levels[selected]||1}`;
+
+}else{selected=null;$("chosen").textContent="Выбери подарок."}
 
 }
 
-renderGifts();
+function choose(i){if(busy)return;selected=i;$("upgradeResult").textContent="";render()}
+
+function sellGift(i){
+
+if(busy)return;
+
+const g=getGift(data.inventory[i]);if(!g)return;
+
+const amount=g.price*(data.levels[i]||1);
+
+data.balance+=amount;data.inventory.splice(i,1);data.levels.splice(i,1);
+
+if(selected===i)selected=null;else if(selected!==null&&selected>i)selected--;
+
+$("upgradeResult").textContent=`Продано! +${amount} TRAVA`;
+
+save();
+
+}
+
+function buyGift(id){
+
+if(busy)return;
+
+const g=getGift(id);if(!g)return;
+
+if(data.balance<g.price){alert("Не хватает TRAVA!");return}
+
+data.balance-=g.price;data.inventory.push(id);data.levels.push(1);
+
+save();
+
+alert("Куплено: "+g.name+"!");
+
+}
+
+function claimDaily(){
+
+const key="trava_daily_"+new Date().toISOString().slice(0,10);
+
+if(localStorage.getItem(key)){$("dailyResult").textContent="Бонус уже получен сегодня!";return}
+
+data.balance+=30;
+
+localStorage.setItem(key,"yes");
+
+$("dailyResult").textContent="🎉 Получено +30 TRAVA!";
+
+$("dailyButton").disabled=true;
+
+save();
+
+}
+
+const dailyKey="trava_daily_"+new Date().toISOString().slice(0,10);
+
+if(localStorage.getItem(dailyKey)){
+
+$("dailyButton").disabled=true;
+
+$("dailyButton").textContent="УЖЕ ПОЛУЧЕНО";
+
+}
+
+$("chance").addEventListener("input",()=>{
+
+const chance=Number($("chance").value);
+
+$("chanceText").textContent=chance+"%";
+
+wheel.style.background=`conic-gradient(#8be69a 0deg ${chance*3.6}deg,#344337 ${chance*3.6}deg 360deg)`;
+
+});
+
+function upgrade(){
+
+if(busy)return;
+
+if(selected===null||!data.inventory[selected]){$("upgradeResult").textContent="Выбери подарок!";return}
+
+const old=getGift(data.inventory[selected]),level=data.levels[selected]||1;
+
+if(old.id===10&&level===4){$("upgradeResult").textContent="Максимальный подарок!";return}
+
+busy=true;$("upgradeButton").disabled=true;render();
+
+const chance=Number($("chance").value);
+
+const won=Math.random()*100<chance;
+
+const oldIndex=gifts.findIndex(g=>g.id===old.id);
+
+const jump=chance<=15?3:chance<=30?2:chance<=50?1:0;
+
+const targetIndex=Math.min(gifts.length-1,oldIndex+jump);
+
+const landing=won?Math.random()*chance*3.6:chance*3.6+Math.random()*(360-chance*3.6);
+
+const finalAngle=360-landing,current=((rotation%360)+360)%360;
+
+rotation+=1800+(finalAngle-current+360)%360;
+
+$("upgradeResult").textContent="🎡 Колесо вращается...";
+
+wheel.style.transform=`rotate(${rotation}deg)`;
+
+setTimeout(()=>{
+
+if(won){
+
+const next=gifts[targetIndex];
+
+const nextLevel=targetIndex===oldIndex?Math.min(4,level+1):1;
+
+data.inventory[selected]=next.id;data.levels[selected]=nextLevel;
+
+$("upgradeResult").innerHTML=`🎉 УСПЕХ!<br>${next.emoji} ${next.name} — уровень ${nextLevel}`;
+
+}else{
+
+data.inventory.splice(selected,1);data.levels.splice(selected,1);selected=null;
+
+$("upgradeResult").textContent="Неудача! Подарок исчез.";
+
+}
+
+busy=false;$("upgradeButton").disabled=false;save();
+
+},5200);
+
+}
+
+function openCase(type){
+
+if(busy)return;
+
+const c=caseSettings[type];
+
+if(data.balance<c.price){$("caseResult").textContent="Не хватает TRAVA!";return}
+
+busy=true;data.balance-=c.price;save();
+
+const track=$("caseTrack"),prizeIndex=24,items=[];
+
+let reward;
+
+if(Math.random()<.5){
+
+reward={type:"trava",amount:c.trava[Math.floor(Math.random()*c.trava.length)]};
+
+}else{
+
+const level=c.min+Math.floor(Math.random()*(c.max-c.min+1));
+
+const g=gifts[Math.floor(Math.random()*gifts.length)];
+
+reward={type:"gift",id:g.id,level};
+
+}
+
+for(let i=0;i<32;i++){
+
+const g=gifts[Math.floor(Math.random()*gifts.length)];
+
+items.push(i===prizeIndex
+
+?(reward.type==="trava"?{emoji:"🌿",name:reward.amount+" TRAVA"}:{emoji:getGift(reward.id).emoji,name:getGift(reward.id).name+" ур."+reward.level})
+
+:(Math.random()<.5?{emoji:"🌿",name:"TRAVA"}:{emoji:g.emoji,name:g.name}));
+
+}
+
+track.style.transition="none";track.style.transform="translateX(0)";
+
+track.innerHTML=items.map(x=>`<div class="case-item">${x.emoji}<small>${x.name}</small></div>`).join("");
+
+$("caseResult").textContent="Открываем кейс...";
+
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+
+track.style.transition="transform 5s cubic-bezier(.12,.72,.12,1)";
+
+track.style.transform=`translateX(-${prizeIndex*109-(track.parentElement.clientWidth/2-50)}px)`;
+
+}));
+
+setTimeout(()=>{
+
+if(reward.type==="trava"){
+
+data.balance+=reward.amount;
+
+$("caseResult").textContent=`Выпало ${reward.amount} TRAVA!`;
+
+}else{
+
+data.inventory.push(reward.id);data.levels.push(reward.level);
+
+const g=getGift(reward.id);
+
+$("caseResult").textContent=`${g.emoji} ${g.name}, уровень ${reward.level}!`;
+
+}
+
+busy=false;save();
+
+},5200);
+
+}
+
+function contactSupport(){
+
+window.open("https://t.me/mg_sssfu","_blank");
+
+}
 
 loadProfile();
 
-</script>
+render();
+
+$("chance").dispatchEvent(new Event("input"));
+ </script>
 
 </body>
 

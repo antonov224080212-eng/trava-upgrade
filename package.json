@@ -2,8 +2,13 @@
   "name": "trava-upgrade",
   "version": "1.0.0",
   "private": true,
-  "description": "Telegram Mini App starter for TRAVA Upgrade",
-  "scripts": {"start": "node server.js"},
+  "description": "Telegram Mini App starter",
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
     "better-sqlite3": "^11.8.1",
     "express": "^4.21.2",

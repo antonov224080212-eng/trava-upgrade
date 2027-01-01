@@ -135,4 +135,4 @@ if (bot) {
 }
 app.listen(Number(process.env.PORT || 3000), () => console.log('TRAVA server started'));
 process.once('SIGINT', () => bot && bot.stop('SIGINT'));
-process.once('SIGTERM', () => bot && bot.stop('SIGTERM'));
+process.once('SIGTERM', () => bot && bot.stop('SIGTERM');

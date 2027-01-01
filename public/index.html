@@ -87,12 +87,19 @@ background:rgba(0,0,0,.35);padding:4px 10px;border-radius:8px;z-index:4}
 .rocket-auto-row button{flex:1 1 120px;margin-top:0;padding:10px;font-size:13px}
 .rocket-history{margin-top:10px;font-size:12px;color:#91a092;line-height:1.6}
 .rocket-history b{color:#91efa0}
+.profile-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.profile-stat{background:#101810;border-radius:10px;padding:10px;text-align:center}
+.profile-stat b{display:block;color:#91efa0;font-size:18px}
+.profile-stat small{font-size:11px;color:#9ba99d}
+.admin-panel{background:#1b2b1e;border:1px solid #426b49;border-radius:16px;padding:15px;margin:15px 0}
+.admin-panel input{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:12px;border-radius:8px;border:1px solid #36523b;background:#101810;color:white}
+.admin-panel button{padding:12px;margin-top:8px;border:0;border-radius:8px;background:#42d66b;color:#102719;font-weight:bold}
 </style>
 </head>
 <body>
 <header>
 <h1>🌿 TRAVA UPGRADE</h1>
-<div class="muted">Подарки • Апгрейды • Кейсы • Ракетка</div>
+<div class="muted">Подарки • Апгрейды • Кейсы • Ракетка • Профиль</div>
 </header>
 
 <div class="profile">
@@ -105,6 +112,16 @@ background:rgba(0,0,0,.35);padding:4px 10px;border-radius:8px;z-index:4}
 </div>
 
 <div class="balance">ТВОЙ БАЛАНС<strong><span id="balance">0</span> TRAVA</strong></div>
+
+<div class="panel">
+<h2 style="margin-top:0">👤 МОЙ ПРОФИЛЬ</h2>
+<div class="profile-stats">
+<div class="profile-stat"><b id="statWon">0</b><small>Выиграно всего</small></div>
+<div class="profile-stat"><b id="statLost">0</b><small>Проиграно всего</small></div>
+<div class="profile-stat"><b id="statGames">0</b><small>Игр сыграно</small></div>
+<div class="profile-stat"><b id="statInventory">0</b><small>Подарков в инвентаре</small></div>
+</div>
+</div>
 
 <div class="panel">
 <h2 style="margin-top:0">🎁 ЕЖЕДНЕВНЫЙ БОНУС</h2>
@@ -189,6 +206,19 @@ background:rgba(0,0,0,.35);padding:4px 10px;border-radius:8px;z-index:4}
 <div class="result" id="starsResult"></div>
 </div>
 
+<div class="admin-panel">
+<h2 style="margin-top:0">🔐 АДМИН-ПАНЕЛЬ</h2>
+<p class="note">Вход по паролю. Только для администратора.</p>
+<input id="adminPassword" type="password" placeholder="Пароль администратора">
+<button onclick="adminLogin()">Войти</button>
+<div id="adminControls" style="display:none;margin-top:12px">
+<input id="adminUsername" placeholder="Username игрока (без @)">
+<input id="adminAmount" type="text" inputmode="numeric" placeholder="Количество TRAVA">
+<button onclick="adminAddTrava()">Начислить TRAVA</button>
+<div class="result" id="adminResult"></div>
+</div>
+</div>
+
 <div class="panel">
 <h2 style="margin-top:0">🌿 БОНУС ЗА ПОДПИСКУ</h2>
 <p>Подпишись на наш Telegram-канал и получи 5 TRAVA в качестве игрового бонуса!</p>
@@ -218,6 +248,7 @@ military:{price:300,rewards:[7]},gold:{price:500,rewards:[8]},
 premium:{price:10000,rewards:[9,10,11,16,17,18,19,20]},top:{price:15000,rewards:[12,13,14,15]}
 };
 const $=id=>document.getElementById(id);
+const ADMIN_PASSWORD="trava2027";
 function loadProfile(){
 const tg=window.Telegram?.WebApp;
 if(!tg){$("tgName").textContent="Игрок";$("tgUsername").textContent="Открой в Telegram";return;}
@@ -229,14 +260,21 @@ $("tgUsername").textContent=u.username?"@"+u.username:"Telegram пользова
 if(u.photo_url){const img=$("tgAvatar");img.onload=()=>{img.style.display="block";$("avatarFallback").style.display="none";};img.src=u.photo_url;}
 }
 let data;
-try{data=JSON.parse(localStorage.getItem("trava_full_v3"));}catch(e){data=null;}
-if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.levels)){data={balance:0,inventory:[],levels:[]};}
+try{data=JSON.parse(localStorage.getItem("trava_full_v4"));}catch(e){data=null;}
+if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.levels)){
+data={balance:0,inventory:[],levels:[],stats:{won:0,lost:0,games:0}};
+}
+if(!data.stats)data.stats={won:0,lost:0,games:0};
 let selected=null,busy=false,rotation=0;
 const arrow=$("upgradeArrow"),wheel=$("upgradeWheel");
 function getGift(id){return gifts.find(g=>g.id===id);}
-function save(){localStorage.setItem("trava_full_v3",JSON.stringify(data));render();}
+function save(){localStorage.setItem("trava_full_v4",JSON.stringify(data));render();}
 function render(){
 $("balance").textContent=data.balance;
+$("statWon").textContent=data.stats.won;
+$("statLost").textContent=data.stats.lost;
+$("statGames").textContent=data.stats.games;
+$("statInventory").textContent=data.inventory.length;
 $("inventory").innerHTML=data.inventory.length?data.inventory.map((id,i)=>{
 const g=getGift(id);if(!g)return "";const level=data.levels[i]||1;
 return `<div class="card ${selected===i?'selected':''}"><div class="emoji">${g.emoji}</div><b>${g.name}</b><small>Уровень ${level}/4</small><br><small>Продажа: ${g.price*level} TRAVA</small><button onclick="choose(${i})" ${busy?'disabled':''}>Выбрать</button><button class="sell" onclick="sellGift(${i})" ${busy?'disabled':''}>Продать</button></div>`;
@@ -250,6 +288,7 @@ function choose(i){if(busy)return;selected=i;$("upgradeResult").textContent="";r
 function sellGift(i){
 if(busy)return;const g=getGift(data.inventory[i]);if(!g)return;
 const amount=g.price*(data.levels[i]||1);data.balance+=amount;
+data.stats.won+=amount;data.stats.games++;
 data.inventory.splice(i,1);data.levels.splice(i,1);
 if(selected===i){selected=null;}else if(selected!==null&&selected>i){selected--;}
 $("upgradeResult").textContent=`Продано! +${amount} TRAVA`;save();
@@ -296,19 +335,19 @@ $("upgradeResult").textContent="🎯 Стрелка вращается...";
 const currentAngle=((rotation%360)+360)%360;const adjustment=(finalAngle-currentAngle+360)%360;
 rotation+=1800+adjustment;arrow.style.transform=`rotate(${rotation}deg)`;
 setTimeout(()=>{
-if(isWin){data.levels[selected]=level+1;$("upgradeResult").textContent=`🎉 УСПЕХ! ${old.emoji} ${old.name} — уровень ${level+1}`;}
-else{
-const lostIndex=selected;data.inventory.splice(lostIndex,1);data.levels.splice(lostIndex,1);
+if(isWin){data.levels[selected]=level+1;data.stats.won+=old.price;data.stats.games++;
+$("upgradeResult").textContent=`🎉 УСПЕХ! ${old.emoji} ${old.name} — уровень ${level+1}`;}
+else{const lostIndex=selected;data.stats.lost+=old.price;data.stats.games++;
+data.inventory.splice(lostIndex,1);data.levels.splice(lostIndex,1);
 if(selected===lostIndex){selected=null;}else if(selected!==null&&selected>lostIndex){selected--;}
-$("upgradeResult").textContent=`💀 ПРОМАХ! ${old.emoji} ${old.name} сгорел и пропал из инвентаря.`;
-}
+$("upgradeResult").textContent=`💀 ПРОМАХ! ${old.emoji} ${old.name} сгорел и пропал из инвентаря.`;}
 busy=false;$("upgradeButton").disabled=false;$("chanceSlider").disabled=false;save();
 },5200);
 }
 function openCase(type){
 if(busy)return;const c=caseSettings[type];if(!c)return;
 if(data.balance<c.price){$("caseResult").textContent="Не хватает TRAVA!";return;}
-busy=true;data.balance-=c.price;save();
+busy=true;data.balance-=c.price;data.stats.lost+=c.price;data.stats.games++;save();
 const track=$("caseTrack");const prizeIndex=24;const rewards=c.rewards;const items=[];
 for(let i=0;i<32;i++){if(i===prizeIndex){items.push({emoji:"🎁",name:rewards.length+" подарков"});}
 else{const g=gifts[i%gifts.length];items.push({emoji:g.emoji,name:g.name});}}
@@ -319,11 +358,9 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{
 track.style.transition="transform 5s cubic-bezier(.12,.72,.12,1)";
 track.style.transform=`translateX(-${prizeIndex*109-(track.parentElement.clientWidth/2-50)}px)`;
 }));
-setTimeout(()=>{
-rewards.forEach(id=>{data.inventory.push(id);data.levels.push(1);});
+setTimeout(()=>{rewards.forEach(id=>{data.inventory.push(id);data.levels.push(1);});
 const names=rewards.map(id=>getGift(id).name).join(", ");
-$("caseResult").textContent="🎉 Получено: "+names;busy=false;save();
-},5200);
+$("caseResult").textContent="🎉 Получено: "+names;busy=false;save();},5200);
 }
 function contactSupport(){window.open("https://t.me/mg_sssfu","_blank");}
 function updateStarsTotal(){
@@ -338,27 +375,87 @@ if(!tg){$("starsResult").textContent="Открой приложение в Teleg
 if(typeof tg.openInvoice!=="function"){$("starsResult").textContent="Твой Telegram не поддерживает оплату звёздами. Обнови приложение.";return;}
 const raw=$("starsAmount").value.replace(/[^\d]/g,"");const amount=Number(raw);
 if(!raw||!Number.isFinite(amount)||!Number.isInteger(amount)||amount<1){$("starsResult").textContent="Введи целое число TRAVA (минимум 1).";return;}
-if(amount>100000){$("starsResult").textContent="Максимум 100000 TRAVA за один раз.";return;}
+if(amount>100000){$("starsResult
+").textContent="Максимум 100000 TRAVA за один раз.";return;}
 $("starsResult").textContent="Создаём счёт...";
 try{
 const initData=tg.initData||"";
-const response=await fetch("/api/stars/create-invoice",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"tma "+initData},body:JSON.stringify({amount})});
-const text=await response.text();let result=null;try{result=JSON.parse(text);}catch(_){result=null;}
-if(!response.ok){throw new Error((result&&result.error)||`Сервер вернул ${response.status}. Проверь, что бэкенд /api/stars/create-invoice запущен.`);}
-if(!result||!result.invoiceLink){throw new Error("Сервер не вернул invoiceLink.");}
+const response=await fetch("/api/stars/create-invoice",{
+method:"POST",
+headers:{"Content-Type":"application/json","Authorization":"tma "+initData},
+body:JSON.stringify({amount})
+});
+const text=await response.text();
+let result=null;
+try{result=JSON.parse(text);}catch(_){result=null;}
+if(!response.ok){
+throw new Error((result&&result.error)||`Сервер вернул ${response.status}. Проверь, что бэкенд /api/stars/create-invoice запущен.`);
+}
+if(!result||!result.invoiceLink){
+throw new Error("Сервер не вернул invoiceLink.");
+}
 $("starsResult").textContent="Открываем оплату...";
 tg.openInvoice(result.invoiceLink,(status)=>{
-if(status==="paid"){$("starsResult").textContent=`✅ Оплачено! Начислено ${amount} TRAVA.`;data.balance+=amount;save();}
-else if(status==="cancelled"){$("starsResult").textContent="Оплата отменена.";}
-else if(status==="failed"){$("starsResult").textContent="Оплата не удалась. Попробуй ещё раз.";}
-else{$("starsResult").textContent="Статус оплаты: "+status;}
-});
-}catch(e){$("starsResult").textContent=e.message||"Ошибка оплаты.";}
+if(status==="paid"){
+$("starsResult").textContent=`✅ Оплачено! Начислено ${amount} TRAVA.`;
+data.balance+=amount;
+save();
+}else if(status==="cancelled"){
+$("starsResult").textContent="Оплата отменена.";
+}else if(status==="failed"){
+$("starsResult").textContent="Оплата не удалась. Попробуй ещё раз.";
+}else{
+$("starsResult").textContent="Статус оплаты: "+status;
 }
-/* ==== РАКЕТКА (начало) ==== */
+});
+}catch(e){
+$("starsResult").textContent=e.message||"Ошибка оплаты.";
+}
+}
+
+/* ================= АДМИН-ПАНЕЛЬ ================= */
+let adminLogged=false;
+function adminLogin(){
+const pass=$("adminPassword").value.trim();
+if(pass!==ADMIN_PASSWORD){
+$("adminResult").textContent="Неверный пароль.";
+return;
+}
+adminLogged=true;
+$("adminControls").style.display="block";
+$("adminPassword").value="";
+$("adminResult").textContent="Вход выполнен.";
+}
+function adminAddTrava(){
+if(!adminLogged){
+$("adminResult").textContent="Сначала войди по паролю.";
+return;
+}
+const username=$("adminUsername").value.trim().replace(/^@/,"");
+const raw=$("adminAmount").value.replace(/[^\d]/g,"");
+const amount=Number(raw);
+if(!/^[a-zA-Z0-9_]{3,32}$/.test(username)){
+$("adminResult").textContent="Введи корректный username.";
+return;
+}
+if(!raw||!Number.isFinite(amount)||!Number.isInteger(amount)||amount<1){
+$("adminResult").textContent="Введи целое число TRAVA.";
+return;
+}
+/* Локальное начисление: в реальном приложении здесь должен быть запрос к бэкенду,
+   который найдёт игрока по username и пополнит его баланс в БД. */
+data.balance+=amount;
+save();
+$("adminResult").textContent=`✅ Начислено ${amount} TRAVA игроку @${username}. (Локально, для реального начисления нужен бэкенд.)`;
+$("adminUsername").value="";
+$("adminAmount").value="";
+}
+
+/* ================= РАКЕТКА ================= */
 let rocketRunning=false,rocketStartTime=0,rocketCrashAt=1.0,rocketBetAmount=0;
 let rocketAutoEnabled=false,rocketAutoTarget=0,rocketRaf=null,rocketHistory=[];
 const rocketObj=$("rocketObj"),rocketMultiplier=$("rocketMultiplier"),rocketStatus=$("rocketStatus"),rocketResult=$("rocketResult");
+
 function randomCrashPoint(){
 const r=Math.random();
 if(r<0.6)return 1.01+Math.random()*1.0;
@@ -424,9 +521,12 @@ rocketSetControls(false);
 rocketMultiplier.textContent=rocketCrashAt.toFixed(2)+"x";
 rocketStatus.textContent="💥 Ракета взорвалась!";
 rocketResult.textContent=`💥 Взрыв на ${rocketCrashAt.toFixed(2)}x. Ставка ${rocketBetAmount} TRAVA сгорела.`;
+data.stats.lost+=rocketBetAmount;
+data.stats.games++;
 rocketHistory.unshift(rocketCrashAt);
 rocketRenderHistory();
 rocketBetAmount=0;
+save();
 }
 function rocketCashout(){
 if(!rocketRunning)return;
@@ -438,6 +538,8 @@ const elapsed=(performance.now()-rocketStartTime)/1000;
 const mult=1+elapsed*0.35;
 const payout=Math.floor(rocketBetAmount*mult);
 data.balance+=payout;
+data.stats.won+=payout;
+data.stats.games++;
 rocketMultiplier.textContent=mult.toFixed(2)+"x";
 rocketStatus.textContent="✅ Выведено!";
 rocketResult.textContent=`✅ Вывел на ${mult.toFixed(2)}x. Получено ${payout} TRAVA.`;
@@ -458,7 +560,7 @@ rocketAutoEnabled=!rocketAutoEnabled;
 $("rocketAutoToggle").textContent=
 rocketAutoEnabled?`⚙️ Авто-вывод: ${target.toFixed(2)}x (ВКЛ)`:"⚙️ Авто-вывод: ВЫКЛ";
 }
-/* ==== КОНЕЦ РАКЕТКИ ==== */
+
 loadProfile();
 render();
 rocketRenderHistory();

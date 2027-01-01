@@ -29,28 +29,20 @@ button:disabled{opacity:.45}
 .sell{background:#d5ed9c}
 input{width:100%;accent-color:#8be69a}
 .wheel-wrap{width:220px;height:220px;position:relative;margin:25px auto}
-.wheel{width:220px;height:220px;border:7px solid #526b55;border-radius:50%;
-background:conic-gradient(from 0deg,#8be69a 0deg var(--chance-angle,90deg),#344337 var(--chance-angle,90deg) 360deg);
-position:relative;overflow:hidden}
-.upgrade-arrow{position:absolute;z-index:4;width:5px;height:94px;left:calc(50% - 2.5px);top:16px;background:#fff;border-radius:5px;
-transform-origin:50% 100%;transform:rotate(0deg);transition:transform 5s cubic-bezier(.12,.72,.12,1);box-shadow:0 0 8px #fff}
-.upgrade-arrow:before{content:"";position:absolute;top:-10px;left:-6px;width:0;height:0;
-border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid white}
-.center{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;
-background:#142117;border:5px solid #718c75}
+.wheel{width:220px;height:220px;border:7px solid #526b55;border-radius:50%;background:conic-gradient(from 0deg,#8be69a 0deg var(--chance-angle,90deg),#344337 var(--chance-angle,90deg) 360deg);position:relative;overflow:hidden}
+.upgrade-arrow{position:absolute;z-index:4;width:5px;height:94px;left:calc(50% - 2.5px);top:16px;background:#fff;border-radius:5px;transform-origin:50% 100%;transform:rotate(0deg);transition:transform 5s cubic-bezier(.12,.72,.12,1);box-shadow:0 0 8px #fff}
+.upgrade-arrow:before{content:"";position:absolute;top:-10px;left:-6px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:14px solid white}
+.center{position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#142117;border:5px solid #718c75}
 .chance-label{display:flex;justify-content:space-between;align-items:center;margin:12px 0 5px;font-size:14px}
 .chance-value{color:#91efa0;font-weight:bold;font-size:17px}
 .result{text-align:center;min-height:35px;margin:12px 0;font-weight:bold;line-height:1.5}
 .case-wheel-wrap{width:100%;overflow:hidden;margin:15px 0;border-radius:12px;background:#101810;padding:10px}
 .case-track{display:flex;gap:9px;transform:translateX(0);transition:transform 5s cubic-bezier(.12,.72,.12,1)}
-.case-item{flex:0 0 100px;height:105px;border:1px solid #426b49;background:#223327;border-radius:12px;
-display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px}
+.case-item{flex:0 0 100px;height:105px;border:1px solid #426b49;background:#223327;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px}
 .case-item small{font-size:10px;margin-top:6px}
-.case-pointer{height:0;width:0;border-left:12px solid transparent;border-right:12px solid transparent;
-border-top:18px solid #a2f2ad;margin:auto}
+.case-pointer{height:0;width:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #a2f2ad;margin:auto}
 .note{font-size:12px;color:#91a092;line-height:1.5}
-a.channel-link{display:block;text-align:center;background:#8be69a;color:#102014;padding:13px;border-radius:10px;
-text-decoration:none;font-weight:bold;margin-top:9px}
+a.channel-link{display:block;text-align:center;background:#8be69a;color:#102014;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:9px}
 .stars-panel{background:#1b2b1e;border:1px solid #426b49;border-radius:16px;padding:15px;margin:15px 0}
 .stars-input-row{display:flex;gap:8px;align-items:center;margin-top:10px}
 .stars-input-row input{flex:1;padding:12px;border-radius:10px;border:1px solid #36523b;background:#101810;color:white;font-size:16px}
@@ -59,25 +51,15 @@ text-decoration:none;font-weight:bold;margin-top:9px}
 .stars-note{font-size:12px;color:#91a092;line-height:1.5;margin-top:10px}
 .stars-total{font-size:13px;color:#91efa0;margin-top:8px;text-align:center}
 .rocket-panel{background:#1b2b1e;border:1px solid #426b49;border-radius:16px;padding:15px;margin:15px 0}
-.rocket-stage{position:relative;width:100%;height:260px;border-radius:14px;overflow:hidden;
-background:linear-gradient(180deg,#0b2a3a 0%,#0f4a5c 45%,#127a8a 75%,#1aa3b8 100%);margin-top:12px}
-.rocket-sea{position:absolute;left:0;right:0;bottom:0;height:70px;
-background:linear-gradient(180deg,#1aa3b8 0%,#0e6f82 40%,#0a4a5a 100%)}
-.rocket-sea:before{content:"";position:absolute;top:-10px;left:0;right:0;height:20px;
-background:radial-gradient(circle at 20px 10px,#bfeff7 0 6px,transparent 7px),
-radial-gradient(circle at 60px 10px,#bfeff7 0 6px,transparent 7px),
-radial-gradient(circle at 100px 10px,#bfeff7 0 6px,transparent 7px);
-background-size:120px 20px;opacity:.55}
-.rocket-sun{position:absolute;top:14px;right:18px;width:42px;height:42px;border-radius:50%;
-background:radial-gradient(circle,#ffe98a 0 40%,#ffd24a 60%,transparent 70%);box-shadow:0 0 18px #ffd24a}
-.rocket-obj{position:absolute;left:10px;bottom:70px;width:70px;height:70px;display:flex;align-items:center;
-justify-content:center;font-size:40px;transition:transform .12s linear;z-index:3}
+.rocket-stage{position:relative;width:100%;height:260px;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#0b2a3a 0%,#0f4a5c 45%,#127a8a 75%,#1aa3b8 100%);margin-top:12px}
+.rocket-sea{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(180deg,#1aa3b8 0%,#0e6f82 40%,#0a4a5a 100%)}
+.rocket-sea:before{content:"";position:absolute;top:-10px;left:0;right:0;height:20px;background:radial-gradient(circle at 20px 10px,#bfeff7 0 6px,transparent 7px),radial-gradient(circle at 60px 10px,#bfeff7 0 6px,transparent 7px),radial-gradient(circle at 100px 10px,#bfeff7 0 6px,transparent 7px);background-size:120px 20px;opacity:.55}
+.rocket-sun{position:absolute;top:14px;right:18px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,#ffe98a 0 40%,#ffd24a 60%,transparent 70%);box-shadow:0 0 18px #ffd24a}
+.rocket-obj{position:absolute;left:10px;bottom:70px;width:70px;height:70px;display:flex;align-items:center;justify-content:center;font-size:40px;transition:transform .12s linear;z-index:3}
 .rocket-obj .frog{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:16px}
 .rocket-obj .ship{font-size:40px;filter:drop-shadow(0 0 6px #8be69a)}
-.rocket-multiplier{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:bold;
-color:#91efa0;text-shadow:0 0 10px #0a2a1a;z-index:4}
-.rocket-status{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:13px;color:#d7f5dc;
-background:rgba(0,0,0,.35);padding:4px 10px;border-radius:8px;z-index:4}
+.rocket-multiplier{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:bold;color:#91efa0;text-shadow:0 0 10px #0a2a1a;z-index:4}
+.rocket-status{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:13px;color:#d7f5dc;background:rgba(0,0,0,.35);padding:4px 10px;border-radius:8px;z-index:4}
 .rocket-controls{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
 .rocket-controls input{flex:1 1 120px;padding:12px;border-radius:10px;border:1px solid #36523b;background:#101810;color:white;font-size:16px}
 .rocket-controls button{flex:1 1 120px;margin-top:0}
@@ -249,26 +231,91 @@ premium:{price:10000,rewards:[9,10,11,16,17,18,19,20]},top:{price:15000,rewards:
 };
 const $=id=>document.getElementById(id);
 const ADMIN_PASSWORD="trava2027";
-function loadProfile(){
+
+/* ===== НАДЁЖНОЕ ОПРЕДЕЛЕНИЕ TELEGRAM-АККАУНТА ===== */
+let tgUser=null;
+
+function parseUserFromInitData(initData){
+try{
+if(!initData) return null;
+const params=new URLSearchParams(initData);
+const raw=params.get("user");
+if(!raw) return null;
+return JSON.parse(raw);
+}catch(e){return null;}
+}
+
+function tryGetUser(){
 const tg=window.Telegram?.WebApp;
-if(!tg){$("tgName").textContent="Игрок";$("tgUsername").textContent="Открой в Telegram";return;}
-tg.ready();tg.expand();
-const u=tg.initDataUnsafe?.user;
-if(!u){$("tgName").textContent="Telegram пользователь";return;}
+if(!tg) return null;
+/* 1. initDataUnsafe.user */
+if(tg.initDataUnsafe?.user) return tg.initDataUnsafe.user;
+/* 2. парсим initData */
+const fromStr=parseUserFromInitData(tg.initData);
+if(fromStr) return fromStr;
+return null;
+}
+
+function applyUser(u){
+if(!u) return false;
+tgUser=u;
 $("tgName").textContent=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Игрок";
 $("tgUsername").textContent=u.username?"@"+u.username:"Telegram пользователь";
-if(u.photo_url){const img=$("tgAvatar");img.onload=()=>{img.style.display="block";$("avatarFallback").style.display="none";};img.src=u.photo_url;}
+if(u.photo_url){
+const img=$("tgAvatar");
+img.onload=()=>{img.style.display="block";$("avatarFallback").style.display="none";};
+img.onerror=()=>{img.style.display="none";$("avatarFallback").style.display="flex";};
+img.src=u.photo_url;
 }
+return true;
+}
+
+function loadProfile(){
+const tg=window.Telegram?.WebApp;
+if(!tg){
+$("tgName").textContent="Игрок";
+$("tgUsername").textContent="Открой в Telegram";
+return;
+}
+try{tg.ready();tg.expand();}catch(e){}
+
+/* Пытаемся определить сразу */
+if(applyUser(tryGetUser())) return;
+
+/* Если не вышло — показываем заглушку и пробуем повторно */
+$("tgName").textContent="Загрузка профиля...";
+$("tgUsername").textContent="Telegram";
+
+let attempts=0;
+const timer=setInterval(()=>{
+attempts++;
+const u=tryGetUser();
+if(u){
+applyUser(u);
+clearInterval(timer);
+return;
+}
+if(attempts>=10){
+clearInterval(timer);
+$("tgName").textContent="Telegram пользователь";
+$("tgUsername").textContent="Не удалось определить аккаунт";
+}
+},400);
+}
+
+/* ===== ДАННЫЕ ===== */
 let data;
 try{data=JSON.parse(localStorage.getItem("trava_full_v4"));}catch(e){data=null;}
 if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.levels)){
 data={balance:0,inventory:[],levels:[],stats:{won:0,lost:0,games:0}};
 }
 if(!data.stats)data.stats={won:0,lost:0,games:0};
+
 let selected=null,busy=false,rotation=0;
 const arrow=$("upgradeArrow"),wheel=$("upgradeWheel");
 function getGift(id){return gifts.find(g=>g.id===id);}
 function save(){localStorage.setItem("trava_full_v4",JSON.stringify(data));render();}
+
 function render(){
 $("balance").textContent=data.balance;
 $("statWon").textContent=data.stats.won;
@@ -308,21 +355,22 @@ $("dailyButton").disabled=true;$("dailyButton").textContent="УЖЕ ПОЛУЧЕ
 const dailyKey="trava_daily_"+new Date().toISOString().slice(0,10);
 if(localStorage.getItem(dailyKey)){$("dailyButton").disabled=true;$("dailyButton").textContent="УЖЕ ПОЛУЧЕНО";}
 function claimSubBonus(){
-const tg=window.Telegram?.WebApp;const uid=tg?.initDataUnsafe?.user?.id||"local";
+const uid=tgUser?.id||"local";
 const key="trava_sub_bonus_"+uid;
 if(localStorage.getItem(key)){$("subBonusResult").textContent="Бонус за подписку уже получен!";return;}
 data.balance+=5;localStorage.setItem(key,"yes");
 $("subBonusResult").textContent="🎉 Получено +5 TRAVA за подписку!";
 $("subBonusButton").disabled=true;$("subBonusButton").textContent="БОНУС ПОЛУЧЕН";save();
 }
-const subUid=window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"local";
-if(localStorage.getItem("trava_sub_bonus_"+subUid)){$("subBonusButton").disabled=true;$("subBonusButton").textContent="БОНУС ПОЛУЧЕН";}
+if(tgUser&&localStorage.getItem("trava_sub_bonus_"+tgUser.id)){$("subBonusButton").disabled=true;$("subBonusButton").textContent="БОНУС ПОЛУЧЕН";}
+
 function updateChance(value){
 const chance=Math.max(0.3,Math.min(75,Number(value)));const angle=chance*3.6;
 $("chanceSlider").value=chance;$("chanceValue").textContent=chance.toFixed(1)+"%";
 wheel.style.setProperty("--chance-angle",angle+"deg");
 }
 updateChance($("chanceSlider").value);
+
 function upgrade(){
 if(busy)return;
 if(selected===null||!data.inventory[selected]){$("upgradeResult").textContent="Выбери подарок!";return;}
@@ -344,6 +392,7 @@ $("upgradeResult").textContent=`💀 ПРОМАХ! ${old.emoji} ${old.name} сг
 busy=false;$("upgradeButton").disabled=false;$("chanceSlider").disabled=false;save();
 },5200);
 }
+
 function openCase(type){
 if(busy)return;const c=caseSettings[type];if(!c)return;
 if(data.balance<c.price){$("caseResult").textContent="Не хватает TRAVA!";return;}
@@ -362,21 +411,26 @@ setTimeout(()=>{rewards.forEach(id=>{data.inventory.push(id);data.levels.push(1)
 const names=rewards.map(id=>getGift(id).name).join(", ");
 $("caseResult").textContent="🎉 Получено: "+names;busy=false;save();},5200);
 }
+
 function contactSupport(){window.open("https://t.me/mg_sssfu","_blank");}
+
+/* ===== ПОКУПКА TRAVA ЗА ЗВЁЗДЫ ===== */
 function updateStarsTotal(){
-const raw=$("starsAmount").value.replace(/[^\d]/g,"");const n=Number(raw);
+const raw=$("starsAmount").value.replace(/[^\d]/g,"");
+const n=Number(raw);
 if(!raw||!Number.isFinite(n)||n<1){$("starsTotal").textContent="";return;}
 $("starsTotal").textContent=`К оплате: ${n} ⭐ (${n} TRAVA)`;
 }
 $("starsAmount").addEventListener("input",updateStarsTotal);
+
 async function buyTravaStars(){
 const tg=window.Telegram?.WebApp;
 if(!tg){$("starsResult").textContent="Открой приложение в Telegram, чтобы купить TRAVA за звёзды.";return;}
 if(typeof tg.openInvoice!=="function"){$("starsResult").textContent="Твой Telegram не поддерживает оплату звёздами. Обнови приложение.";return;}
-const raw=$("starsAmount").value.replace(/[^\d]/g,"");const amount=Number(raw);
+const raw=$("starsAmount").value.replace(/[^\d]/g,"");
+const amount=Number(raw);
 if(!raw||!Number.isFinite(amount)||!Number.isInteger(amount)||amount<1){$("starsResult").textContent="Введи целое число TRAVA (минимум 1).";return;}
-if(amount>100000){$("starsResult
-").textContent="Максимум 100000 TRAVA за один раз.";return;}
+if(amount>100000){$("starsResult").textContent="Максимум 100000 TRAVA за один раз.";return;}
 $("starsResult").textContent="Создаём счёт...";
 try{
 const initData=tg.initData||"";
@@ -413,7 +467,7 @@ $("starsResult").textContent=e.message||"Ошибка оплаты.";
 }
 }
 
-/* ================= АДМИН-ПАНЕЛЬ ================= */
+/* ===== АДМИН-ПАНЕЛЬ ===== */
 let adminLogged=false;
 function adminLogin(){
 const pass=$("adminPassword").value.trim();
@@ -442,8 +496,6 @@ if(!raw||!Number.isFinite(amount)||!Number.isInteger(amount)||amount<1){
 $("adminResult").textContent="Введи целое число TRAVA.";
 return;
 }
-/* Локальное начисление: в реальном приложении здесь должен быть запрос к бэкенду,
-   который найдёт игрока по username и пополнит его баланс в БД. */
 data.balance+=amount;
 save();
 $("adminResult").textContent=`✅ Начислено ${amount} TRAVA игроку @${username}. (Локально, для реального начисления нужен бэкенд.)`;
@@ -451,7 +503,7 @@ $("adminUsername").value="";
 $("adminAmount").value="";
 }
 
-/* ================= РАКЕТКА ================= */
+/* ===== РАКЕТКА ===== */
 let rocketRunning=false,rocketStartTime=0,rocketCrashAt=1.0,rocketBetAmount=0;
 let rocketAutoEnabled=false,rocketAutoTarget=0,rocketRaf=null,rocketHistory=[];
 const rocketObj=$("rocketObj"),rocketMultiplier=$("rocketMultiplier"),rocketStatus=$("rocketStatus"),rocketResult=$("rocketResult");
@@ -561,6 +613,7 @@ $("rocketAutoToggle").textContent=
 rocketAutoEnabled?`⚙️ Авто-вывод: ${target.toFixed(2)}x (ВКЛ)`:"⚙️ Авто-вывод: ВЫКЛ";
 }
 
+/* ===== СТАРТ ===== */
 loadProfile();
 render();
 rocketRenderHistory();

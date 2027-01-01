@@ -1,4 +1,5 @@
 
+
 const express = require('express');
 const crypto = require('crypto');
 const Database = require('better-sqlite3');
@@ -43,18 +44,23 @@ const CHANNEL_ID = process.env.CHANNEL_ID || '@travanftchannel';
 const CHANNEL_URL = process.env.CHANNEL_URL || 'https://t.me/travanftchannel';
 const APP_URL = process.env.APP_URL || 'https://trava-upgrade.onrender.com';
 
-const ADMIN_IDS = (process.env.ADMIN_IDS || '')
-  .split(',')
-  .map(x => x.trim())
-  .filter(Boolean);
-
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const bot = BOT_TOKEN ? new Telegraf(BOT_TOKEN) : null;
+
+// Временные сессии администратора
+const adminSessions = new Map();
+const adminAttempts = new Map();
+
+const ADMIN_SESSION_TIME = 30 * 60 * 1000;
+const ADMIN_ATTEMPT_WINDOW = 15 * 60 * 1000;
+const ADMIN_MAX_ATTEMPTS = 5;
 
 function safeEqual(a, b) {
   const first = Buffer.from(String(a));
   const second = Buffer.from(String(b));
+
   if (first.length !== second.length) return false;
+
   return crypto.timingSafeEqual(first, second);
 }
 
@@ -101,6 +107,7 @@ function verifyTelegram(initData) {
 
 function auth(req, res, next) {
   const authorization = req.get('authorization') || '';
+
   const initData =
     req.get('x-telegram-init-data') ||
     (authorization.startsWith('tma ')
@@ -129,14 +136,34 @@ function auth(req, res, next) {
   next();
 }
 
-function isAdmin(id) {
-  return ADMIN_IDS.includes(String(id));
-}
-
 function checkAdminPassword(password) {
   if (!ADMIN_PASSWORD) return false;
   if (typeof password !== 'string') return false;
+
   return safeEqual(password, ADMIN_PASSWORD);
+}
+
+function createAdminSession() {
+  const token = crypto.randomBytes(32).toString('hex');
+
+  adminSessions.set(token, Date.now() + ADMIN_SESSION_TIME);
+
+  return token;
+}
+
+function adminSession(req, res, next) {
+  const token = req.get('x-admin-session') || '';
+  const expiresAt = adminSessions.get(token);
+
+  if (!token || !expiresAt || expiresAt < Date.now()) {
+    adminSessions.delete(token);
+
+    return res.status(401).json({
+      error: 'Сессия администратора истекла. Войди снова.'
+    });
+  }
+
+  next();
 }
 
 function addTrava(userId, amount, reason) {
@@ -169,14 +196,25 @@ app.get('/api/me', auth, (req, res) => {
 
   res.json({
     ...user,
-    isAdmin: isAdmin(req.tgUser.id)
+    isAdmin: false
   });
 });
 
-/* Проверка пароля администратора */
-app.post('/api/admin/verify', auth, (req, res) => {
-  if (!isAdmin(req.tgUser.id)) {
-    return res.status(403).json({ error: 'Нет доступа.' });
+/* Вход администратора по паролю */
+app.post('/api/admin/verify', (req, res) => {
+  const ip = req.ip || 'unknown';
+  const now = Date.now();
+
+  let attempt = adminAttempts.get(ip);
+
+  if (!attempt || now - attempt.time > ADMIN_ATTEMPT_WINDOW) {
+    attempt = { count: 0, time: now };
+  }
+
+  if (attempt.count >= ADMIN_MAX_ATTEMPTS) {
+    return res.status(429).json({
+      error: 'Слишком много попыток. Попробуй позже.'
+    });
   }
 
   if (!ADMIN_PASSWORD) {
@@ -186,22 +224,26 @@ app.post('/api/admin/verify', auth, (req, res) => {
   }
 
   if (!checkAdminPassword(req.body.password)) {
-    return res.status(401).json({ error: 'Неверный пароль.' });
+    attempt.count++;
+    adminAttempts.set(ip, attempt);
+
+    return res.status(401).json({
+      error: 'Неверный пароль.'
+    });
   }
 
-  res.json({ ok: true });
+  adminAttempts.delete(ip);
+
+  const session = createAdminSession();
+
+  res.json({
+    ok: true,
+    session
+  });
 });
 
-/* Начисление виртуальных TRAVA по Telegram username */
-app.post('/api/admin/add', auth, (req, res) => {
-  if (!isAdmin(req.tgUser.id)) {
-    return res.status(403).json({ error: 'Нет доступа.' });
-  }
-
-  if (!checkAdminPassword(req.body.password)) {
-    return res.status(401).json({ error: 'Неверный пароль.' });
-  }
-
+/* Начисление виртуальных TRAVA по username */
+app.post('/api/admin/add', adminSession, (req, res) => {
   const username = String(req.body.username || '')
     .trim()
     .replace(/^@/, '')
@@ -215,7 +257,11 @@ app.post('/api/admin/add', auth, (req, res) => {
     });
   }
 
-  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 1 ||
+    amount > 100000
+  ) {
     return res.status(400).json({
       error: 'Количество должно быть от 1 до 100000.'
     });
@@ -253,7 +299,9 @@ app.post('/api/admin/add', auth, (req, res) => {
 /* Бонус за подписку */
 app.post('/api/claim-subscription', auth, async (req, res) => {
   if (!bot) {
-    return res.status(503).json({ error: 'Бот не настроен.' });
+    return res.status(503).json({
+      error: 'Бот не настроен.'
+    });
   }
 
   try {
@@ -277,7 +325,10 @@ app.post('/api/claim-subscription', auth, async (req, res) => {
     ).get(String(req.tgUser.id));
 
     if (user.subscribed_reward) {
-      return res.json({ ok: true, already: true });
+      return res.json({
+        ok: true,
+        already: true
+      });
     }
 
     const transaction = db.transaction(() => {
@@ -290,7 +341,10 @@ app.post('/api/claim-subscription', auth, async (req, res) => {
 
     transaction();
 
-    res.json({ ok: true, amount: 5 });
+    res.json({
+      ok: true,
+      amount: 5
+    });
   } catch {
     res.status(400).json({
       error: 'Не удалось проверить подписку. Проверь права бота в канале.'
@@ -329,9 +383,15 @@ app.post('/api/daily', auth, (req, res) => {
 
   try {
     transaction();
-    res.json({ ok: true, amount });
+
+    res.json({
+      ok: true,
+      amount
+    });
   } catch {
-    res.status(409).json({ error: 'Бонус уже получен.' });
+    res.status(409).json({
+      error: 'Бонус уже получен.'
+    });
   }
 });
 
@@ -363,7 +423,12 @@ app.post('/api/upgrade', auth, (req, res) => {
     reward
   );
 
-  res.json({ ok: true, success, reward, chance });
+  res.json({
+    ok: true,
+    success,
+    reward,
+    chance
+  });
 });
 
 app.get('/api/history', auth, (req, res) => {
@@ -381,7 +446,7 @@ app.get('/api/history', auth, (req, res) => {
 if (bot) {
   bot.start(ctx => {
     ctx.reply(
-      'Добро пожаловать в TRAVA UPGRADE 🌿',
+      'Добро пожаловать в GREEN UPGRADE 🌿',
       Markup.inlineKeyboard([
         Markup.button.webApp('Открыть приложение', APP_URL)
       ])
@@ -393,9 +458,8 @@ if (bot) {
 
 app.listen(
   Number(process.env.PORT || 3000),
-  () => console.log('TRAVA server started')
+  () => console.log('GREEN UPGRADE server started')
 );
 
 process.once('SIGINT', () => bot && bot.stop('SIGINT'));
 process.once('SIGTERM', () => bot && bot.stop('SIGTERM'));
-

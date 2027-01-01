@@ -177,10 +177,7 @@ app.get('/api/me', auth, (req, res) => {
 
 /* Проверка пароля администратора */
 app.post('/api/admin/verify', auth, (req, res) => {
-  if (!isAdmin(req.tgUser.id)) {
-    return res.status(403).json({ error: 'Нет доступа.' });
-  }
-
+  
   if (!ADMIN_PASSWORD) {
     return res.status(503).json({
       error: 'Пароль администратора не настроен в Render.'

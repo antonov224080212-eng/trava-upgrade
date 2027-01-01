@@ -192,7 +192,7 @@ app.post('/api/admin/verify', auth, (req, res) => {
 });
 
 /* Начисление виртуальных TRAVA */
-
+app.post('/api/admin/verify', (req, res) => {
   if (!isAdmin(req.tgUser.id)) {
     return res.status(403).json({ error: 'Нет доступа.' });
   }

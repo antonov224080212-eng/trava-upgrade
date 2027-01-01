@@ -113,6 +113,23 @@ font-size:17px;
 .case-pointer{height:0;width:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #a2f2ad;margin:auto}
 .note{font-size:12px;color:#91a092;line-height:1.5}
 a.channel-link{display:block;text-align:center;background:#8be69a;color:#102014;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:9px}
+
+/* Блок покупки TRAVA за звёзды */
+.stars-panel{background:#1b2b1e;border:1px solid #426b49;border-radius:16px;padding:15px;margin:15px 0}
+.stars-input-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.stars-input-row input{
+flex:1;
+padding:12px;
+border-radius:10px;
+border:1px solid #36523b;
+background:#101810;
+color:white;
+font-size:16px;
+}
+.stars-input-row input::placeholder{color:#6d7d70}
+.stars-btn{background:#f7b32b;color:#241a00;margin-top:0;flex:0 0 auto;width:auto;padding:12px 16px}
+.stars-note{font-size:12px;color:#91a092;line-height:1.5;margin-top:10px}
+.stars-total{font-size:13px;color:#91efa0;margin-top:8px;text-align:center}
 </style>
 </head>
 
@@ -133,13 +150,13 @@ a.channel-link{display:block;text-align:center;background:#8be69a;color:#102014;
 
 <div class="balance">
 ТВОЙ БАЛАНС
-<strong><span id="balance">100</span> TRAVA</strong>
+<strong><span id="balance">0</span> TRAVA</strong>
 </div>
 
 <div class="panel">
 <h2 style="margin-top:0">🎁 ЕЖЕДНЕВНЫЙ БОНУС</h2>
-<p>Заходи каждый день и получай 30 TRAVA!</p>
-<button id="dailyButton" onclick="claimDaily()">ЗАБРАТЬ 30 TRAVA</button>
+<p>Заходи каждый день и получай 5 TRAVA!</p>
+<button id="dailyButton" onclick="claimDaily()">ЗАБРАТЬ 5 TRAVA</button>
 <div class="result" id="dailyResult"></div>
 </div>
 
@@ -190,8 +207,8 @@ oninput="updateChance(this.value)"
 <div class="card"><div class="emoji">💼</div><b>Бизнес</b><small>150 TRAVA</small><button onclick="openCase('business')">Открыть</button></div>
 <div class="card"><div class="emoji">🛡️</div><b>Военный</b><small>300 TRAVA</small><button onclick="openCase('military')">Открыть</button></div>
 <div class="card"><div class="emoji">🥇</div><b>Золотой</b><small>500 TRAVA</small><button onclick="openCase('gold')">Открыть</button></div>
-<div class="card"><div class="emoji">💎</div><b>Премиум</b><small>2500 TRAVA</small><button onclick="openCase('premium')">Открыть</button></div>
-<div class="card"><div class="emoji">👑</div><b>Топовый</b><small>5000 TRAVA</small><button onclick="openCase('top')">Открыть</button></div>
+<div class="card"><div class="emoji">💎</div><b>Премиум</b><small>10000 TRAVA</small><button onclick="openCase('premium')">Открыть</button></div>
+<div class="card"><div class="emoji">👑</div><b>Топовый</b><small>15000 TRAVA</small><button onclick="openCase('top')">Открыть</button></div>
 </div>
 
 <div class="panel">
@@ -212,10 +229,26 @@ oninput="updateChance(this.value)"
 <h2>📖 КАТАЛОГ</h2>
 <div class="grid" id="catalog"></div>
 
+<!-- БЛОК ПОКУПКИ TRAVA ЗА TELEGRAM STARS -->
+<div class="stars-panel" id="starsPanel">
+<h2 style="margin-top:0">⭐ КУПИТЬ TRAVA ЗА ЗВЁЗДЫ</h2>
+<p class="stars-note">Введи количество TRAVA — оплатишь столько же звёзд. 1 звезда = 1 TRAVA.</p>
+
+<div class="stars-input-row">
+<input id="starsAmount" type="number" min="1" max="100000" step="1" placeholder="Например: 250">
+<button class="stars-btn" onclick="buyTravaStars()">Оплатить ⭐</button>
+</div>
+
+<div class="stars-total" id="starsTotal"></div>
+<div class="result" id="starsResult"></div>
+</div>
+
 <div class="panel">
 <h2 style="margin-top:0">🌿 БОНУС ЗА ПОДПИСКУ</h2>
-<p>Подпишись на наш Telegram-канал и получи 20 TRAVA в качестве игрового бонуса!</p>
+<p>Подпишись на наш Telegram-канал и получи 5 TRAVA в качестве игрового бонуса!</p>
 <a class="channel-link" href="https://t.me/travanftchannel" target="_blank">📢 ПЕРЕЙТИ В TELEGRAM-КАНАЛ</a>
+<button id="subBonusButton" onclick="claimSubBonus()">🎁 ЗАБРАТЬ 5 TRAVA ЗА ПОДПИСКУ</button>
+<div class="result" id="subBonusResult"></div>
 <p class="note">TRAVA и подарки в этой версии являются виртуальными игровыми объектами.</p>
 <button onclick="contactSupport()">📩 ПОДДЕРЖКА @mg_sssfu</button>
 </div>
@@ -250,8 +283,8 @@ winter:{price:50,rewards:[11]},
 business:{price:150,rewards:[6]},
 military:{price:300,rewards:[7]},
 gold:{price:500,rewards:[8]},
-premium:{price:2500,rewards:[9,10,11,16,17,18,19,20]},
-top:{price:5000,rewards:[12,13,14,15]}
+premium:{price:10000,rewards:[9,10,11,16,17,18,19,20]},
+top:{price:15000,rewards:[12,13,14,15]}
 };
 
 const $=id=>document.getElementById(id);
@@ -296,13 +329,14 @@ img.src=u.photo_url;
 let data;
 
 try{
-data=JSON.parse(localStorage.getItem("trava_full_v2"));
+data=JSON.parse(localStorage.getItem("trava_full_v3"));
 }catch(e){
 data=null;
 }
 
+/* Старт: 0 TRAVA и пустой инвентарь */
 if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.levels)){
-data={balance:100,inventory:[1,2,3],levels:[1,1,1]};
+data={balance:0,inventory:[],levels:[]};
 }
 
 let selected=null;
@@ -317,7 +351,7 @@ return gifts.find(g=>g.id===id);
 }
 
 function save(){
-localStorage.setItem("trava_full_v2",JSON.stringify(data));
+localStorage.setItem("trava_full_v3",JSON.stringify(data));
 render();
 }
 
@@ -340,7 +374,7 @@ return `<div class="card ${selected===i?'selected':''}">
 <button class="sell" onclick="sellGift(${i})" ${busy?'disabled':''}>Продать</button>
 </div>`;
 }).join("")
-:'<p class="muted">Подарков пока нет.</p>';
+:'<p class="muted">Подарков пока нет. Купи в магазине или открой кейс.</p>';
 
 $("catalog").innerHTML=gifts.map(g=>`
 <div class="card">
@@ -420,6 +454,7 @@ save();
 alert("Куплено: "+g.name+"!");
 }
 
+/* Ежедневный бонус: 5 TRAVA */
 function claimDaily(){
 const key="trava_daily_"+new Date().toISOString().slice(0,10);
 
@@ -428,11 +463,12 @@ $("dailyResult").textContent="Бонус уже получен сегодня!";
 return;
 }
 
-data.balance+=30;
+data.balance+=5;
 localStorage.setItem(key,"yes");
 
-$("dailyResult").textContent="🎉 Получено +30 TRAVA!";
+$("dailyResult").textContent="🎉 Получено +5 TRAVA!";
 $("dailyButton").disabled=true;
+$("dailyButton").textContent="УЖЕ ПОЛУЧЕНО";
 
 save();
 }
@@ -442,6 +478,33 @@ const dailyKey="trava_daily_"+new Date().toISOString().slice(0,10);
 if(localStorage.getItem(dailyKey)){
 $("dailyButton").disabled=true;
 $("dailyButton").textContent="УЖЕ ПОЛУЧЕНО";
+}
+
+/* Бонус за подписку на ТГК: 5 TRAVA, один раз */
+function claimSubBonus(){
+const tg=window.Telegram?.WebApp;
+const uid=tg?.initDataUnsafe?.user?.id||"local";
+const key="trava_sub_bonus_"+uid;
+
+if(localStorage.getItem(key)){
+$("subBonusResult").textContent="Бонус за подписку уже получен!";
+return;
+}
+
+data.balance+=5;
+localStorage.setItem(key,"yes");
+
+$("subBonusResult").textContent="🎉 Получено +5 TRAVA за подписку!";
+$("subBonusButton").disabled=true;
+$("subBonusButton").textContent="БОНУС ПОЛУЧЕН";
+
+save();
+}
+
+const subUid=window.Telegram?.WebApp?.initDataUnsafe?.user?.id||"local";
+if(localStorage.getItem("trava_sub_bonus_"+subUid)){
+$("subBonusButton").disabled=true;
+$("subBonusButton").textContent="БОНУС ПОЛУЧЕН";
 }
 
 /* Настройка размера неподвижной зоны выигрыша */
@@ -601,6 +664,99 @@ save();
 
 function contactSupport(){
 window.open("https://t.me/mg_sssfu","_blank");
+}
+
+/* ============================================================
+   ПОКУПКА TRAVA ЗА TELEGRAM STARS
+   1 звезда = 1 TRAVA
+   ============================================================ */
+
+/* Обновление подсказки "сколько звёзд" при вводе */
+function updateStarsTotal(){
+const raw=$("starsAmount").value.trim();
+const n=Number(raw);
+
+if(!raw||!Number.isFinite(n)||n<1||!Number.isInteger(n)){
+$("starsTotal").textContent="";
+return;
+}
+
+$("starsTotal").textContent=
+`К оплате: ${n} ⭐ (${n} TRAVA)`;
+}
+
+$("starsAmount").addEventListener("input",updateStarsTotal);
+
+async function buyTravaStars(){
+const tg=window.Telegram?.WebApp;
+
+if(!tg){
+$("starsResult").textContent="Открой приложение в Telegram, чтобы купить TRAVA за звёзды.";
+return;
+}
+
+if(typeof tg.openInvoice!=="function"){
+$("starsResult").textContent="Твой Telegram не поддерживает оплату звёздами. Обнови приложение.";
+return;
+}
+
+const raw=$("starsAmount").value.trim();
+const amount=Number(raw);
+
+if(!raw||!Number.isFinite(amount)||!Number.isInteger(amount)||amount<1){
+$("starsResult").textContent="Введи целое число TRAVA (минимум 1).";
+return;
+}
+
+if(amount>100000){
+$("starsResult").textContent="Максимум 100000 TRAVA за один раз.";
+return;
+}
+
+$("starsResult").textContent="Создаём счёт...";
+
+try{
+const initData=tg.initData||"";
+
+const response=await fetch("/api/stars/create-invoice",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"tma "+initData
+},
+body:JSON.stringify({amount})
+});
+
+const result=await response.json();
+
+if(!response.ok||!result.invoiceLink){
+throw new Error(result.error||"Не удалось создать счёт");
+}
+
+$("starsResult").textContent="Открываем оплату...";
+
+tg.openInvoice(result.invoiceLink,(status)=>{
+if(status==="paid"){
+$("starsResult").textContent=
+`✅ Оплачено! Начислено ${amount} TRAVA.`;
+
+/* Локальное начисление как fallback (если бэкенд не настроен).
+   В продакшене лучше убрать и полагаться на сервер. */
+data.balance+=amount;
+save();
+
+}else if(status==="cancelled"){
+$("starsResult").textContent="Оплата отменена.";
+}else if(status==="failed"){
+$("starsResult").textContent="Оплата не удалась. Попробуй ещё раз.";
+}else{
+$("starsResult").textContent="Статус оплаты: "+status;
+}
+});
+
+}catch(e){
+$("starsResult").textContent=e.message||"Ошибка оплаты.";
+}
 }
 
 loadProfile();

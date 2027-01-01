@@ -140,11 +140,9 @@ function checkAdminPassword(password) {
 }
 
 function addTrava(userId, amount, reason) {
-  const update = db.prepare(`
+  const result = db.prepare(`
     UPDATE users SET balance = balance + ? WHERE id = ?
-  `);
-
-  const result = update.run(amount, String(userId));
+  `).run(amount, String(userId));
 
   if (result.changes !== 1) {
     throw new Error('Игрок не найден.');
@@ -177,7 +175,10 @@ app.get('/api/me', auth, (req, res) => {
 
 /* Проверка пароля администратора */
 app.post('/api/admin/verify', auth, (req, res) => {
-  
+  if (!isAdmin(req.tgUser.id)) {
+    return res.status(403).json({ error: 'Нет доступа.' });
+  }
+
   if (!ADMIN_PASSWORD) {
     return res.status(503).json({
       error: 'Пароль администратора не настроен в Render.'
@@ -191,8 +192,8 @@ app.post('/api/admin/verify', auth, (req, res) => {
   res.json({ ok: true });
 });
 
-/* Начисление виртуальных TRAVA */
-app.post('/api/admin/verify', (req, res) => {
+/* Начисление виртуальных TRAVA по Telegram username */
+app.post('/api/admin/add', auth, (req, res) => {
   if (!isAdmin(req.tgUser.id)) {
     return res.status(403).json({ error: 'Нет доступа.' });
   }
@@ -201,46 +202,51 @@ app.post('/api/admin/verify', (req, res) => {
     return res.status(401).json({ error: 'Неверный пароль.' });
   }
 
-  const userId = String(req.body.userId || '').trim();
+  const username = String(req.body.username || '')
+    .trim()
+    .replace(/^@/, '')
+    .toLowerCase();
+
   const amount = Number(req.body.amount);
 
-  if (!/^\d+$/.test(userId)) {
-    return res.status(400).json({ error: 'Неверный Telegram ID.' });
+  if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) {
+    return res.status(400).json({
+      error: 'Проверь Telegram username.'
+    });
   }
 
-  if (
-    !Number.isSafeInteger(amount) ||
-    amount < 1 ||
-    amount > 100000
-  ) {
+  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000) {
     return res.status(400).json({
       error: 'Количество должно быть от 1 до 100000.'
     });
   }
 
-  const exists = db.prepare(
-    'SELECT id FROM users WHERE id=?'
-  ).get(userId);
+  const player = db.prepare(`
+    SELECT id FROM users
+    WHERE lower(username) = ?
+  `).get(username);
 
-  if (!exists) {
+  if (!player) {
     return res.status(404).json({
-      error: 'Игрок ещё не открывал приложение.'
+      error: 'Игрок не найден. Он должен открыть приложение.'
     });
   }
 
   try {
     const transaction = db.transaction(() => {
-      addTrava(userId, amount, 'Admin credit');
+      addTrava(player.id, amount, 'Admin credit');
     });
 
     transaction();
 
     res.json({
       ok: true,
-      message: `Начислено ${amount} TRAVA игроку ${userId}.`
+      message: `Начислено ${amount} TRAVA игроку @${username}.`
     });
   } catch {
-    res.status(500).json({ error: 'Не удалось начислить TRAVA.' });
+    res.status(500).json({
+      error: 'Не удалось начислить TRAVA.'
+    });
   }
 });
 
@@ -392,3 +398,4 @@ app.listen(
 
 process.once('SIGINT', () => bot && bot.stop('SIGINT'));
 process.once('SIGTERM', () => bot && bot.stop('SIGTERM'));
+

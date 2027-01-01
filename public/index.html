@@ -691,7 +691,7 @@ $("chance").dispatchEvent(new Event("input"));
     const response = await fetch('/api/me', { headers });
     if (!response.ok) return;
     const me = await response.json();
-    if (!me.isAdmin) return;
+    
 
     entry.style.display = 'block';
     entry.onclick = () => {

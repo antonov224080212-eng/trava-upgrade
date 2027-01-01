@@ -615,6 +615,141 @@ render();
 $("chance").dispatchEvent(new Event("input"));
  </script>
 
+<style>
+#adminEntry {
+  display: none;
+  width: 100%;
+  margin-top: 15px;
+  padding: 14px;
+  border: 1px solid #42d66b;
+  border-radius: 12px;
+  background: #102719;
+  color: white;
+  font-weight: bold;
+}
+#adminPanel {
+  display: none;
+  margin-top: 12px;
+  padding: 15px;
+  border-radius: 12px;
+  background: #102719;
+  color: white;
+}
+#adminPanel input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 8px;
+}
+#adminPanel button {
+  padding: 12px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: #42d66b;
+  color: #102719;
+  font-weight: bold;
+}
+</style>
+
+<button id="adminEntry" type="button">🔐 АДМИН-ПАНЕЛЬ</button>
+
+<div id="adminPanel">
+  <h3>Админ-панель TRAVA</h3>
+  <input id="adminPassword" type="password" placeholder="Твой пароль">
+  <button id="adminLogin" type="button">Войти</button>
+
+  <div id="adminControls" style="display:none">
+    <input id="adminUserId" inputmode="numeric" placeholder="Telegram ID игрока">
+    <input id="adminAmount" type="number" min="1" max="100000" placeholder="Количество TRAVA">
+    <button id="adminAdd" type="button">Начислить TRAVA</button>
+  </div>
+  <p id="adminMessage"></p>
+</div>
+
+<script>
+(async function () {
+  const entry = document.getElementById('adminEntry');
+  const panel = document.getElementById('adminPanel');
+  const message = document.getElementById('adminMessage');
+  const controls = document.getElementById('adminControls');
+
+  const tg = window.Telegram?.WebApp;
+  const initData = tg?.initData || '';
+
+  if (!initData) return;
+
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': 'tma ' + initData
+  };
+
+  try {
+    const response = await fetch('/api/me', { headers });
+    if (!response.ok) return;
+    const me = await response.json();
+    if (!me.isAdmin) return;
+
+    entry.style.display = 'block';
+    entry.onclick = () => {
+      panel.style.display =
+        panel.style.display === 'block' ? 'none' : 'block';
+    };
+
+    let password = '';
+
+    document.getElementById('adminLogin').onclick = async () => {
+      const candidate = document.getElementById('adminPassword').value;
+      message.textContent = 'Проверка пароля...';
+
+      try {
+        const r = await fetch('/api/admin/verify', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ password: candidate })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Ошибка входа');
+
+        password = candidate;
+        document.getElementById('adminPassword').value = '';
+        controls.style.display = 'block';
+        message.textContent = 'Вход выполнен.';
+      } catch (e) {
+        message.textContent = e.message;
+      }
+    };
+
+    document.getElementById('adminAdd').onclick = async () => {
+      const userId = document.getElementById('adminUserId').value.trim();
+      const amount = Number(document.getElementById('adminAmount').value);
+
+      if (!/^\d+$/.test(userId) || !Number.isInteger(amount) ||
+          amount < 1 || amount > 100000) {
+        message.textContent = 'Проверь ID и количество TRAVA.';
+        return;
+      }
+
+      try {
+        const r = await fetch('/api/admin/add', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ userId, amount, password })
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || 'Ошибка начисления');
+        message.textContent = data.message;
+      } catch (e) {
+        message.textContent = e.message;
+      }
+    };
+  } catch (e) {
+    console.error('Admin panel:', e);
+  }
+})();
+</script> 
 </body>
 
 </html>

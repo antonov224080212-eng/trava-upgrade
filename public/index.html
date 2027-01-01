@@ -1,756 +1,458 @@
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width,initial-scale=1">
-
 <title>TRAVA UPGRADE</title>
-
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-
 *{box-sizing:border-box}
-
 body{margin:0;padding:15px;background:#101810;color:white;font-family:Arial}
-
 header{text-align:center;padding:15px}
-
 h1{color:#91efa0;margin:5px}
-
 .muted,small{color:#9ba99d;font-size:13px}
-
 h2{font-size:19px;margin-top:22px}
-
 .profile,.balance,.panel{background:#1b2b1e;border:1px solid #426b49;border-radius:16px;padding:15px;margin:15px 0}
-
 .profile{display:flex;align-items:center;gap:12px}
-
 .avatar{width:55px;height:55px;border-radius:50%;background:#304b35;object-fit:cover}
-
 .profile-name{font-weight:bold;font-size:17px}
-
 .profile-user{font-size:12px;color:#9ba99d;margin-top:5px}
-
 .balance{text-align:center}
-
 .balance strong{display:block;color:#91efa0;font-size:29px;margin-top:6px}
-
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-
 .card{background:#1b291e;border:1px solid #36523b;border-radius:14px;padding:12px;text-align:center}
-
 .card.selected{border:2px solid #9af2a9}
-
 .emoji{font-size:36px}
-
 .card b{display:block;margin:7px}
-
 button{border:0;border-radius:10px;padding:12px;background:#8be69a;color:#102014;font-weight:bold;width:100%;margin-top:9px;cursor:pointer}
-
 button:disabled{opacity:.45}
-
 .sell{background:#d5ed9c}
-
 input{width:100%;accent-color:#8be69a}
-
-#chanceText{text-align:center;font-size:25px;color:#9af2a9;margin:10px}
-
 .wheel-wrap{width:220px;height:220px;position:relative;margin:25px auto}
-
-.wheel{width:220px;height:220px;border:7px solid #526b55;border-radius:50%;background:conic-gradient(#8be69a 0 180deg,#344337 180deg 360deg);transition:transform 5s cubic-bezier(.12,.72,.12,1);position:relative}
-
+.wheel{width:220px;height:220px;border:7px solid #526b55;border-radius:50%;background:conic-gradient(#8be69a 0 90deg,#344337 90deg 180deg,#8be69a 180deg 270deg,#344337 270deg 360deg);transition:transform 5s cubic-bezier(.12,.72,.12,1);position:relative}
 .pointer{position:absolute;z-index:5;left:calc(50% - 13px);top:-15px;border-left:13px solid transparent;border-right:13px solid transparent;border-top:29px solid white}
-
 .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:#142117;border:5px solid #718c75}
-
 .result{text-align:center;min-height:35px;margin:12px 0;font-weight:bold;line-height:1.5}
-
 .case-wheel-wrap{width:100%;overflow:hidden;margin:15px 0;border-radius:12px;background:#101810;padding:10px}
-
 .case-track{display:flex;gap:9px;transform:translateX(0);transition:transform 5s cubic-bezier(.12,.72,.12,1)}
-
 .case-item{flex:0 0 100px;height:105px;border:1px solid #426b49;background:#223327;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px}
-
 .case-item small{font-size:10px;margin-top:6px}
-
 .case-pointer{height:0;width:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:18px solid #a2f2ad;margin:auto}
-
 .note{font-size:12px;color:#91a092;line-height:1.5}
-
 a.channel-link{display:block;text-align:center;background:#8be69a;color:#102014;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:9px}
-
 </style>
-
 </head>
 
 <body>
-
 <header>
-
 <h1>🌿 TRAVA UPGRADE</h1>
-
 <div class="muted">Подарки • Апгрейды • Кейсы</div>
-
 </header>
 
 <div class="profile">
-
 <img class="avatar" id="tgAvatar" src="" alt="Аватар" style="display:none">
-
 <div class="avatar" id="avatarFallback" style="display:flex;align-items:center;justify-content:center;font-size:26px">👤</div>
-
 <div>
-
 <div class="profile-name" id="tgName">Загрузка...</div>
-
 <div class="profile-user" id="tgUsername">Telegram</div>
-
 </div>
-
 </div>
 
 <div class="balance">
-
 ТВОЙ БАЛАНС
-
 <strong><span id="balance">100</span> TRAVA</strong>
-
 </div>
 
 <div class="panel">
-
 <h2 style="margin-top:0">🎁 ЕЖЕДНЕВНЫЙ БОНУС</h2>
-
 <p>Заходи каждый день и получай 30 TRAVA!</p>
-
 <button id="dailyButton" onclick="claimDaily()">ЗАБРАТЬ 30 TRAVA</button>
-
 <div class="result" id="dailyResult"></div>
-
 </div>
 
 <h2>🎒 МОИ ПОДАРКИ</h2>
-
 <div class="grid" id="inventory"></div>
 
 <div class="panel">
-
 <h2 style="margin-top:0">✨ АПГРЕЙД ПОДАРКА</h2>
-
 <div id="chosen" class="muted">Выбери подарок.</div>
-
-<p>Шанс:</p>
-
-<div id="chanceText">50%</div>
-
-<input id="chance" type="range" min="5" max="75" value="50">
-
+<p>Гарантированный переход на следующий уровень подарка.</p>
 <div class="wheel-wrap">
-
 <div class="pointer"></div>
-
 <div class="wheel" id="upgradeWheel"><div class="center"></div></div>
-
 </div>
-
 <button id="upgradeButton" onclick="upgrade()">🎯 КРУТИТЬ</button>
-
 <div class="result" id="upgradeResult"></div>
-
-<p class="note">Виртуальная игровая механика: при неудаче подарок исчезает.</p>
-
 </div>
 
 <h2>🎁 КЕЙСЫ</h2>
-
 <div class="grid">
-
 <div class="card"><div class="emoji">📦</div><b>Обычный</b><small>25 TRAVA</small><button onclick="openCase('normal')">Открыть</button></div>
-
-<div class="card"><div class="emoji">💎</div><b>Редкий</b><small>75 TRAVA</small><button onclick="openCase('rare')">Открыть</button></div>
-
-<div class="card"><div class="emoji">👑</div><b>Королевский</b><small>150 TRAVA</small><button onclick="openCase('royal')">Открыть</button></div>
-
+<div class="card"><div class="emoji">❄️</div><b>Зимний</b><small>50 TRAVA</small><button onclick="openCase('winter')">Открыть</button></div>
+<div class="card"><div class="emoji">💼</div><b>Бизнес</b><small>150 TRAVA</small><button onclick="openCase('business')">Открыть</button></div>
+<div class="card"><div class="emoji">🛡️</div><b>Военный</b><small>300 TRAVA</small><button onclick="openCase('military')">Открыть</button></div>
+<div class="card"><div class="emoji">🥇</div><b>Золотой</b><small>500 TRAVA</small><button onclick="openCase('gold')">Открыть</button></div>
+<div class="card"><div class="emoji">💎</div><b>Премиум</b><small>2500 TRAVA</small><button onclick="openCase('premium')">Открыть</button></div>
+<div class="card"><div class="emoji">👑</div><b>Топовый</b><small>5000 TRAVA</small><button onclick="openCase('top')">Открыть</button></div>
 </div>
 
 <div class="panel">
-
 <h2 style="margin-top:0">🎰 РУЛЕТКА КЕЙСА</h2>
-
 <div class="case-pointer"></div>
-
 <div class="case-wheel-wrap"><div class="case-track" id="caseTrack"></div></div>
-
 <div class="result" id="caseResult">Выбери кейс выше.</div>
-
 </div>
 
 <div class="panel">
-
 <h2 style="margin-top:0">🛍️ МАГАЗИН ПОДАРКОВ</h2>
-
 <p class="note">Покупай виртуальные подарки за TRAVA.</p>
-
 <div class="grid" id="shop"></div>
-
 </div>
 
 <h2>📖 КАТАЛОГ</h2>
-
 <div class="grid" id="catalog"></div>
 
-<!-- НОВЫЙ РАЗДЕЛ ВМЕСТО ПОДДЕРЖКИ -->
-
 <div class="panel">
-
-<h2 style="margin-top:0">🎁 ВЫВОД ПОДАРКОВ</h2>
-
-<p>
-
-Для оформления передачи подарка необходимо обратиться
-
-в личные сообщения поддержки @mg_sssfu.
-
-Условия и порядок оформления согласовываются индивидуально.
-
-</p>
-
-<button onclick="contactSupport()">🎁 НАПИСАТЬ ПО ПОДАРКАМ</button>
-
-<h2>⭐ ПОПОЛНЕНИЕ БАЛАНСА TRAVA</h2>
-
-<p>
-
-Для получения информации о пополнении игрового баланса
-
-напишите в личные сообщения @mg_sssfu.
-
-Условия пополнения уточняются индивидуально.
-
-</p>
-
-<button onclick="contactSupport()">🌿 НАПИСАТЬ ПО ПОПОЛНЕНИЮ</button>
-
-<h2>🌿 БОНУС ЗА ПОДПИСКУ</h2>
-
-<p>
-
-Подпишись на наш Telegram-канал и получи
-
-<b>20 TRAVA</b> в качестве игрового бонуса!
-
-</p>
-
-<a class="channel-link" href="https://t.me/travanftchannel" target="_blank">
-
-📢 ПЕРЕЙТИ В TELEGRAM-КАНАЛ
-
-</a>
-
-<p class="note">
-
-Бонус за подписку выдаётся после проверки подписки.
-
-Реальные платежи и передачи необходимо согласовывать
-
-с поддержкой. Игровой баланс TRAVA является виртуальным.
-
-</p>
-
+<h2 style="margin-top:0">🌿 БОНУС ЗА ПОДПИСКУ</h2>
+<p>Подпишись на наш Telegram-канал и получи 20 TRAVA в качестве игрового бонуса!</p>
+<a class="channel-link" href="https://t.me/travanftchannel" target="_blank">📢 ПЕРЕЙТИ В TELEGRAM-КАНАЛ</a>
+<p class="note">TRAVA и подарки в этой версии являются виртуальными игровыми объектами.</p>
 <button onclick="contactSupport()">📩 ПОДДЕРЖКА @mg_sssfu</button>
-
 </div>
 
 <script>
-
 const gifts=[
-
 {id:1,name:"Мишка",emoji:"🧸",price:15},
-
 {id:2,name:"Сердце",emoji:"💝",price:25},
-
 {id:3,name:"Подарок",emoji:"🎁",price:35},
-
 {id:4,name:"Роза",emoji:"🌹",price:50},
-
 {id:5,name:"Торт",emoji:"🎂",price:75},
-
 {id:6,name:"Букет",emoji:"💐",price:100},
-
 {id:7,name:"Ракета",emoji:"🚀",price:150},
-
 {id:8,name:"Кубок",emoji:"🏆",price:250},
 
+{id:9,name:"Домашний торт",emoji:"🍰",price:320},
+{id:10,name:"Желейный кролик",emoji:"🐰",price:360},
+{id:11,name:"Шапка Санты",emoji:"🎅",price:400},
+{id:12,name:"Плюшевый Pepe",emoji:"🐸",price:1800},
+{id:13,name:"Драгоценный персик",emoji:"🍑",price:1900},
+{id:14,name:"Кепка Дурова",emoji:"🧢",price:2000},
+{id:15,name:"Кулон-сердце",emoji:"💗",price:2100},
+{id:16,name:"Снежный шар",emoji:"🌨️",price:450},
+{id:17,name:"Зимний венок",emoji:"🎄",price:500},
+{id:18,name:"Редкая птица",emoji:"🦜",price:550},
+{id:19,name:"Хрустальный шар",emoji:"🔮",price:600},
+{id:20,name:"Лампа джинна",emoji:"🪔",price:650}
 ];
 
 const caseSettings={
-
-normal:{price:25,min:1,max:2,trava:[5,10,15,20]},
-
-rare:{price:75,min:2,max:3,trava:[20,30,40,50]},
-
-royal:{price:150,min:3,max:4,trava:[25,40,60]}
-
+normal:{price:25,rewards:[1]},
+winter:{price:50,rewards:[11]},
+business:{price:150,rewards:[6]},
+military:{price:300,rewards:[7]},
+gold:{price:500,rewards:[8]},
+premium:{price:2500,rewards:[9,10,11,16,17,18,19,20]},
+top:{price:5000,rewards:[12,13,14,15]}
 };
 
 const $=id=>document.getElementById(id);
 
 function loadProfile(){
-
 const tg=window.Telegram?.WebApp;
-
 if(!tg){$("tgName").textContent="Игрок";$("tgUsername").textContent="Открой в Telegram";return}
-
 tg.ready();tg.expand();
-
 const u=tg.initDataUnsafe?.user;
-
 if(!u){$("tgName").textContent="Telegram пользователь";return}
-
 $("tgName").textContent=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Игрок";
-
 $("tgUsername").textContent=u.username?"@"+u.username:"Telegram пользователь";
-
 if(u.photo_url){
-
 const img=$("tgAvatar");
-
 img.onload=()=>{img.style.display="block";$("avatarFallback").style.display="none"};
-
 img.src=u.photo_url;
-
 }
-
 }
 
 let data;
-
 try{data=JSON.parse(localStorage.getItem("trava_full_v2"))}catch(e){data=null}
-
 if(!data||!Array.isArray(data.inventory)||!Array.isArray(data.levels)){
-
 data={balance:100,inventory:[1,2,3],levels:[1,1,1]};
-
 }
-
 let selected=null,busy=false,rotation=0;
-
 const wheel=$("upgradeWheel");
 
 function getGift(id){return gifts.find(g=>g.id===id)}
-
 function save(){localStorage.setItem("trava_full_v2",JSON.stringify(data));render()}
 
 function render(){
-
 $("balance").textContent=data.balance;
-
 $("inventory").innerHTML=data.inventory.length?data.inventory.map((id,i)=>{
-
 const g=getGift(id);if(!g)return "";
-
 const level=data.levels[i]||1;
-
 return `<div class="card ${selected===i?'selected':''}">
-
 <div class="emoji">${g.emoji}</div><b>${g.name}</b>
-
 <small>Уровень ${level}/4</small><br>
-
 <small>Продажа: ${g.price*level} TRAVA</small>
-
 <button onclick="choose(${i})" ${busy?'disabled':''}>Выбрать</button>
-
 <button class="sell" onclick="sellGift(${i})" ${busy?'disabled':''}>Продать</button>
-
 </div>`;
-
 }).join(""):'<p class="muted">Подарков пока нет.</p>';
 
 $("catalog").innerHTML=gifts.map(g=>`<div class="card"><div class="emoji">${g.emoji}</div><b>${g.name}</b><small>${g.price} TRAVA</small></div>`).join("");
 
 $("shop").innerHTML=gifts.map(g=>`<div class="card">
-
 <div class="emoji">${g.emoji}</div><b>${g.name}</b><small>${g.price} TRAVA</small>
-
 <button onclick="buyGift(${g.id})">Купить</button>
-
 </div>`).join("");
 
 if(selected!==null&&data.inventory[selected]!==undefined){
-
 const g=getGift(data.inventory[selected]);
-
 $("chosen").textContent=`Выбран: ${g.emoji} ${g.name}, уровень ${data.levels[selected]||1}`;
-
 }else{selected=null;$("chosen").textContent="Выбери подарок."}
-
 }
 
-function choose(i){if(busy)return;selected=i;$("upgradeResult").textContent="";render()}
+function choose(i){
+if(busy)return;
+selected=i;
+$("upgradeResult").textContent="";
+render();
+}
 
 function sellGift(i){
-
 if(busy)return;
-
 const g=getGift(data.inventory[i]);if(!g)return;
-
 const amount=g.price*(data.levels[i]||1);
-
-data.balance+=amount;data.inventory.splice(i,1);data.levels.splice(i,1);
-
+data.balance+=amount;
+data.inventory.splice(i,1);
+data.levels.splice(i,1);
 if(selected===i)selected=null;else if(selected!==null&&selected>i)selected--;
-
 $("upgradeResult").textContent=`Продано! +${amount} TRAVA`;
-
 save();
-
 }
 
 function buyGift(id){
-
 if(busy)return;
-
 const g=getGift(id);if(!g)return;
-
 if(data.balance<g.price){alert("Не хватает TRAVA!");return}
-
-data.balance-=g.price;data.inventory.push(id);data.levels.push(1);
-
+data.balance-=g.price;
+data.inventory.push(id);
+data.levels.push(1);
 save();
-
 alert("Куплено: "+g.name+"!");
-
 }
 
 function claimDaily(){
-
 const key="trava_daily_"+new Date().toISOString().slice(0,10);
-
 if(localStorage.getItem(key)){$("dailyResult").textContent="Бонус уже получен сегодня!";return}
-
 data.balance+=30;
-
 localStorage.setItem(key,"yes");
-
 $("dailyResult").textContent="🎉 Получено +30 TRAVA!";
-
 $("dailyButton").disabled=true;
-
 save();
-
 }
 
 const dailyKey="trava_daily_"+new Date().toISOString().slice(0,10);
-
 if(localStorage.getItem(dailyKey)){
-
 $("dailyButton").disabled=true;
-
 $("dailyButton").textContent="УЖЕ ПОЛУЧЕНО";
-
 }
 
-$("chance").addEventListener("input",()=>{
-
-const chance=Number($("chance").value);
-
-$("chanceText").textContent=chance+"%";
-
-wheel.style.background=`conic-gradient(#8be69a 0deg ${chance*3.6}deg,#344337 ${chance*3.6}deg 360deg)`;
-
-});
-
+/* Колесо апгрейда: сохраняет анимацию, результат гарантированный */
 function upgrade(){
-
 if(busy)return;
-
-if(selected===null||!data.inventory[selected]){$("upgradeResult").textContent="Выбери подарок!";return}
-
-const old=getGift(data.inventory[selected]),level=data.levels[selected]||1;
-
-if(old.id===10&&level===4){$("upgradeResult").textContent="Максимальный подарок!";return}
-
-busy=true;$("upgradeButton").disabled=true;render();
-
-const chance=Number($("chance").value);
-
-const won=Math.random()*100<chance;
-
-const oldIndex=gifts.findIndex(g=>g.id===old.id);
-
-const jump=chance<=15?3:chance<=30?2:chance<=50?1:0;
-
-const targetIndex=Math.min(gifts.length-1,oldIndex+jump);
-
-const landing=won?Math.random()*chance*3.6:chance*3.6+Math.random()*(360-chance*3.6);
-
-const finalAngle=360-landing,current=((rotation%360)+360)%360;
-
-rotation+=1800+(finalAngle-current+360)%360;
-
+if(selected===null||!data.inventory[selected]){
+$("upgradeResult").textContent="Выбери подарок!";
+return;
+}
+const old=getGift(data.inventory[selected]);
+const level=data.levels[selected]||1;
+if(level>=4){
+$("upgradeResult").textContent="У подарка уже максимальный уровень!";
+return;
+}
+busy=true;
+$("upgradeButton").disabled=true;
+render();
+rotation+=1800+Math.floor(Math.random()*360);
 $("upgradeResult").textContent="🎡 Колесо вращается...";
-
 wheel.style.transform=`rotate(${rotation}deg)`;
 
 setTimeout(()=>{
-
-if(won){
-
-const next=gifts[targetIndex];
-
-const nextLevel=targetIndex===oldIndex?Math.min(4,level+1):1;
-
-data.inventory[selected]=next.id;data.levels[selected]=nextLevel;
-
-$("upgradeResult").innerHTML=`🎉 УСПЕХ!<br>${next.emoji} ${next.name} — уровень ${nextLevel}`;
-
-}else{
-
-data.inventory.splice(selected,1);data.levels.splice(selected,1);selected=null;
-
-$("upgradeResult").textContent="Неудача! Подарок исчез.";
-
-}
-
-busy=false;$("upgradeButton").disabled=false;save();
-
+data.levels[selected]=level+1;
+$("upgradeResult").textContent=`🎉 УСПЕХ! ${old.emoji} ${old.name} — уровень ${level+1}`;
+busy=false;
+$("upgradeButton").disabled=false;
+save();
 },5200);
-
 }
 
+/* Кейсы с заранее объявленными наградами */
 function openCase(type){
-
 if(busy)return;
-
 const c=caseSettings[type];
-
-if(data.balance<c.price){$("caseResult").textContent="Не хватает TRAVA!";return}
-
-busy=true;data.balance-=c.price;save();
-
-const track=$("caseTrack"),prizeIndex=24,items=[];
-
-let reward;
-
-if(Math.random()<.5){
-
-reward={type:"trava",amount:c.trava[Math.floor(Math.random()*c.trava.length)]};
-
-}else{
-
-const level=c.min+Math.floor(Math.random()*(c.max-c.min+1));
-
-const g=gifts[Math.floor(Math.random()*gifts.length)];
-
-reward={type:"gift",id:g.id,level};
-
+if(!c)return;
+if(data.balance<c.price){
+$("caseResult").textContent="Не хватает TRAVA!";
+return;
 }
+busy=true;
+data.balance-=c.price;
+save();
+
+const track=$("caseTrack");
+const prizeIndex=24;
+const rewards=c.rewards;
+const items=[];
 
 for(let i=0;i<32;i++){
-
-const g=gifts[Math.floor(Math.random()*gifts.length)];
-
-items.push(i===prizeIndex
-
-?(reward.type==="trava"?{emoji:"🌿",name:reward.amount+" TRAVA"}:{emoji:getGift(reward.id).emoji,name:getGift(reward.id).name+" ур."+reward.level})
-
-:(Math.random()<.5?{emoji:"🌿",name:"TRAVA"}:{emoji:g.emoji,name:g.name}));
-
+if(i===prizeIndex){
+items.push({
+emoji:"🎁",
+name:rewards.length+" подарков"
+});
+}else{
+const g=gifts[i%gifts.length];
+items.push({emoji:g.emoji,name:g.name});
+}
 }
 
-track.style.transition="none";track.style.transform="translateX(0)";
-
+track.style.transition="none";
+track.style.transform="translateX(0)";
 track.innerHTML=items.map(x=>`<div class="case-item">${x.emoji}<small>${x.name}</small></div>`).join("");
-
 $("caseResult").textContent="Открываем кейс...";
 
 requestAnimationFrame(()=>requestAnimationFrame(()=>{
-
 track.style.transition="transform 5s cubic-bezier(.12,.72,.12,1)";
-
 track.style.transform=`translateX(-${prizeIndex*109-(track.parentElement.clientWidth/2-50)}px)`;
-
 }));
 
 setTimeout(()=>{
-
-if(reward.type==="trava"){
-
-data.balance+=reward.amount;
-
-$("caseResult").textContent=`Выпало ${reward.amount} TRAVA!`;
-
-}else{
-
-data.inventory.push(reward.id);data.levels.push(reward.level);
-
-const g=getGift(reward.id);
-
-$("caseResult").textContent=`${g.emoji} ${g.name}, уровень ${reward.level}!`;
-
-}
-
-busy=false;save();
-
+rewards.forEach(id=>{
+data.inventory.push(id);
+data.levels.push(1);
+});
+const names=rewards.map(id=>getGift(id).name).join(", ");
+$("caseResult").textContent="🎉 Получено: "+names;
+busy=false;
+save();
 },5200);
-
 }
 
 function contactSupport(){
-
 window.open("https://t.me/mg_sssfu","_blank");
-
 }
 
 loadProfile();
-
 render();
-
-$("chance").dispatchEvent(new Event("input"));
- </script>
+</script>
 
 <style>
-#adminEntry {
-  display: none;
-  width: 100%;
-  margin-top: 15px;
-  padding: 14px;
-  border: 1px solid #42d66b;
-  border-radius: 12px;
-  background: #102719;
-  color: white;
-  font-weight: bold;
+#adminEntry{
+display:none;width:100%;margin-top:15px;padding:14px;
+border:1px solid #42d66b;border-radius:12px;
+background:#102719;color:white;font-weight:bold;
 }
-#adminPanel {
-  display: none;
-  margin-top: 12px;
-  padding: 15px;
-  border-radius: 12px;
-  background: #102719;
-  color: white;
+#adminPanel{
+display:none;margin-top:12px;padding:15px;
+border-radius:12px;background:#102719;color:white;
 }
-#adminPanel input {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  margin: 8px 0;
-  padding: 12px;
-  border-radius: 8px;
+#adminPanel input{
+display:block;width:100%;box-sizing:border-box;
+margin:8px 0;padding:12px;border-radius:8px;
 }
-#adminPanel button {
-  padding: 12px;
-  margin-top: 8px;
-  border: 0;
-  border-radius: 8px;
-  background: #42d66b;
-  color: #102719;
-  font-weight: bold;
+#adminPanel button{
+padding:12px;margin-top:8px;border:0;border-radius:8px;
+background:#42d66b;color:#102719;font-weight:bold;
 }
 </style>
 
 <button id="adminEntry" type="button">🔐 АДМИН-ПАНЕЛЬ</button>
-
 <div id="adminPanel">
-  <h3>Админ-панель TRAVA</h3>
-  <input id="adminPassword" type="password" placeholder="Твой пароль">
-  <button id="adminLogin" type="button">Войти</button>
-
-  <div id="adminControls" style="display:none">
-    <input id="adminUserId" inputmode="numeric" placeholder="Telegram ID игрока">
-    <input id="adminAmount" type="number" min="1" max="100000" placeholder="Количество TRAVA">
-    <button id="adminAdd" type="button">Начислить TRAVA</button>
-  </div>
-  <p id="adminMessage"></p>
+<h3>Админ-панель TRAVA</h3>
+<input id="adminPassword" type="password" placeholder="Твой пароль">
+<button id="adminLogin" type="button">Войти</button>
+<div id="adminControls" style="display:none">
+<input id="adminUsername" placeholder="Username игрока без @">
+<input id="adminAmount" type="number" min="1" max="100000" placeholder="Количество TRAVA">
+<button id="adminAdd" type="button">Начислить TRAVA</button>
+</div>
+<p id="adminMessage"></p>
 </div>
 
 <script>
-(async function () {
-  const entry = document.getElementById('adminEntry');
-  const panel = document.getElementById('adminPanel');
-  const message = document.getElementById('adminMessage');
-  const controls = document.getElementById('adminControls');
+(async function(){
+const entry=document.getElementById("adminEntry");
+const panel=document.getElementById("adminPanel");
+const message=document.getElementById("adminMessage");
+const controls=document.getElementById("adminControls");
+const tg=window.Telegram?.WebApp;
+const initData=tg?.initData||"";
+if(!initData)return;
 
-  const tg = window.Telegram?.WebApp;
-  const initData = tg?.initData || '';
+const playerHeaders={
+"Content-Type":"application/json",
+"Authorization":"tma "+initData
+};
 
-  if (!initData) return;
+try{
+const response=await fetch("/api/me",{headers:playerHeaders});
+if(!response.ok)return;
+await response.json();
 
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': 'tma ' + initData
-  };
+entry.style.display="block";
+entry.onclick=()=>{
+panel.style.display=panel.style.display==="block"?"none":"block";
+};
 
-  try {
-    const response = await fetch('/api/me', { headers });
-    if (!response.ok) return;
-    const me = await response.json();
-    
+let adminSession="";
 
-    entry.style.display = 'block';
-    entry.onclick = () => {
-      panel.style.display =
-        panel.style.display === 'block' ? 'none' : 'block';
-    };
+document.getElementById("adminLogin").onclick=async()=>{
+const candidate=document.getElementById("adminPassword").value.trim();
+message.textContent="Проверка пароля...";
+try{
+const r=await fetch("/api/admin/verify",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({password:candidate})
+});
+const result=await r.json();
+if(!r.ok||!result.session)throw new Error(result.error||"Ошибка входа");
+adminSession=result.session;
+document.getElementById("adminPassword").value="";
+controls.style.display="block";
+message.textContent="Вход выполнен.";
+}catch(e){
+message.textContent=e.message;
+}
+};
 
-    let password = '';
-
-    document.getElementById('adminLogin').onclick = async () => {
-      const candidate = document.getElementById('adminPassword').value;
-      message.textContent = 'Проверка пароля...';
-
-      try {
-        const r = await fetch('/api/admin/verify', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ password: candidate })
-        });
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || 'Ошибка входа');
-
-        password = candidate;
-        document.getElementById('adminPassword').value = '';
-        controls.style.display = 'block';
-        message.textContent = 'Вход выполнен.';
-      } catch (e) {
-        message.textContent = e.message;
-      }
-    };
-
-    document.getElementById('adminAdd').onclick = async () => {
-      const userId = document.getElementById('adminUserId').value.trim();
-      const amount = Number(document.getElementById('adminAmount').value);
-
-      if (!/^\d+$/.test(userId) || !Number.isInteger(amount) ||
-          amount < 1 || amount > 100000) {
-        message.textContent = 'Проверь ID и количество TRAVA.';
-        return;
-      }
-
-      try {
-        const r = await fetch('/api/admin/add', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ userId, amount, password })
-        });
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || 'Ошибка начисления');
-        message.textContent = data.message;
-      } catch (e) {
-        message.textContent = e.message;
-      }
-    };
-  } catch (e) {
-    console.error('Admin panel:', e);
-  }
+document.getElementById("adminAdd").onclick=async()=>{
+const username=document.getElementById("adminUsername").value.trim().replace(/^@/,"");
+const amount=Number(document.getElementById("adminAmount").value);
+if(!/^[a-zA-Z0-9_]{5,32}$/.test(username)||!Number.isInteger(amount)||amount<1||amount>100000){
+message.textContent="Проверь username и количество TRAVA.";
+return;
+}
+try{
+const r=await fetch("/api/admin/add",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"x-admin-session":adminSession
+},
+body:JSON.stringify({username,amount})
+});
+const result=await r.json();
+if(!r.ok)throw new Error(result.error||"Ошибка начисления");
+message.textContent=result.message||"Готово.";
+}catch(e){
+message.textContent=e.message;
+}
+};
+}catch(e){
+console.error("Admin panel:",e);
+}
 })();
-</script> 
+</script>
 </body>
-
 </html>
